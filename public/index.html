@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f9f4" />
+    <title>Cratewise • Food rescue dispatch</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="agent-manifest" href="./agent-manifest.json" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="wrap">
+        <a class="brand" href="#dispatch"
+          ><img src="./mark.svg" alt="" width="39" height="39" />Cratewise</a
+        >
+        <nav>
+          <a href="#dispatch" aria-current="page">Dispatch</a><a href="#assistant">Agent desk</a>
+        </nav>
+        <div class="right">
+          <span class="tag">Sample shift</span
+          ><button class="bare" id="reset" data-icon="reset">Reset</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="dispatch">
+      <section class="intro">
+        <div>
+          <div class="kicker">Food rescue dispatch</div>
+          <h1>Afternoon pickup</h1>
+          <p class="descriptor" id="pickup"></p>
+        </div>
+        <div class="buttons">
+          <button class="action" id="edit" data-icon="sliders">Edit shift</button
+          ><button class="action primary" id="sheet" data-icon="sheet">Driver sheet</button>
+        </div>
+      </section>
+      <div class="board">
+        <section class="mapbox">
+          <div class="maphead">
+            <div class="seg">
+              <button data-plan="best" aria-pressed="true">Best coverage</button
+              ><button data-plan="nearest" aria-pressed="false">Nearest first</button>
+            </div>
+            <button class="bare" id="compare" data-icon="compare">Compare</button>
+          </div>
+          <div id="city"></div>
+          <div id="cargo" aria-live="polite"></div>
+        </section>
+        <section class="run">
+          <div id="order"></div>
+          <div class="analysis">
+            <button class="action" id="audit" data-icon="network">Test closures</button
+            ><button class="action" id="latest" data-icon="clock">Latest start</button>
+          </div>
+        </section>
+      </div>
+      <div id="insight"></div>
+      <p id="replay">
+        <a href="./replay.html">See how route order affected the Seattle location replay</a>
+      </p>
+      <section id="assistant" aria-labelledby="agenttitle">
+        <div class="kicker">Open agentic web</div>
+        <h2 id="agenttitle">Agent desk</h2>
+        <p>
+          Ask about a late start or have the agents adjust your departure. Chat sends messages and shift
+          details to your chosen model provider. A key is required and provider charges may apply.
+        </p>
+        <p>
+          <button class="bare" id="local" data-icon="network">Run a free local closure test</button>
+          <a href="./agent-manifest.json">Manifest</a>
+          <a href="./cratewise.network.json">Agent graph</a>
+        </p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div data-ns-slot="agents"></div>
+          <div data-ns-slot="chat"></div>
+        </div>
+      </section>
+      <footer>
+        Planning exercise only. Fictional locations, estimated drives and four minutes per drop. Verify
+        all receiving arrangements separately.
+      </footer>
+    </main>
+    <dialog id="panel" aria-labelledby="modal-title">
+      <div class="modalhead">
+        <h2 id="modal-title"></h2>
+        <button class="bare" id="x" aria-label="Close dialog" data-icon="close"></button>
+      </div>
+      <div id="contents"></div>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

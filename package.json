@@ -1,0 +1,20 @@
+{
+  "name": "cratewise",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js",
+    "benchmark": "node tests/evaluate.js",
+    "qa": "python tests/browser.py"
+  },
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "prettier": "3.10.3"
+  }
+}

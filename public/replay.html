@@ -1,0 +1,54 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Cratewise | Seattle simulation</title>
+<style>*{box-sizing:border-box}body{padding:40px 5vw 80px;max-width:980px;margin:auto;background:#f8f9f4;color:#153e34;font:17px/1.6 system-ui}h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.045em;line-height:1.05}h2{margin-top:40px;letter-spacing:-.03em;line-height:1.25}a{color:#1c5c43;text-underline-offset:3px}main>p:first-of-type{font-size:21px}strong{background:#f7df90}div{overflow:auto}table{border-collapse:collapse;font-size:15px}td,th{padding:10px;text-align:right;border-bottom:1px solid #bccfc0}th{background:#153e34;color:white}tr:nth-child(2) td{background:#d4e9df;font-weight:bold}code{overflow-wrap:anywhere}</style><a href="./">&larr; Cratewise dispatch</a><main><h1>Would a different first stop help?</h1>
+<p><strong>237 of 390 simulated shifts placed more crates.</strong> The other 153 tied. The cost at the middle speed was 1,178 more minutes of driving across all shifts, about three extra minutes per run. These estimates describe the simulation only.</p>
+<h2>What comes from the real world</h2>
+<p>Seattle publishes <a href="https://data.seattle.gov/Community-and-Culture/Emergency-Food-and-Meals-Seattle-and-King-County/kkzf-ntnu">Emergency Food and Meals in Seattle and King County</a> as public domain data. The <a href="https://data.seattle.gov/resource/kkzf-ntnu.json?$limit=5000">API</a> returned 269 records on December 21, 2026, dated June 29. We kept rows marked open with type beginning “Food Bank”, an address containing “Seattle,” and both coordinates. Rounding to four decimals and deduplicating left 39 locations. Listed status does not establish current availability or permission to deliver.</p>
+<p><a href="https://foodrescuehero.org/2024-a-year-of-food-rescue-hero-platform-updates/">Food Rescue Hero</a> already supports matching and multi-stop rescue. A <a href="https://www.mdpi.com/2071-1050/11/23/6718">review of food rescue interventions</a> identifies coordination and logistics as challenges. This comparison asks a narrower question about stop order, with no claim of outperforming a deployed dispatch system.</p>
+<h2>What the simulation adds</h2>
+<p>Use each point once as a hypothetical origin, take its four closest neighbors, and repeat with departure delays of zero through nine minutes. Distance uses the great-circle formula with an assumed 1.35 detour factor, divided by a constant speed and rounded up to whole minutes. The example's fictional receiving rules, loads, service times and closing times stay fixed in order of proximity. Both methods use the same allocator. Only the stop selection changes.</p>
+<div><table>
+<thead>
+<tr>
+<th>Assumed speed</th>
+<th>More crates</th>
+<th>Ties</th>
+<th>Fewer</th>
+<th>Planned crates</th>
+<th>Nearest first</th>
+<th>Extra drive minutes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15 km/h</td>
+<td>195</td>
+<td>195</td>
+<td>0</td>
+<td>8,824</td>
+<td>7,620</td>
+<td>1,670</td>
+</tr>
+<tr>
+<td>25 km/h</td>
+<td>237</td>
+<td>153</td>
+<td>0</td>
+<td>10,552</td>
+<td>8,884</td>
+<td>1,178</td>
+</tr>
+<tr>
+<td>35 km/h</td>
+<td>228</td>
+<td>162</td>
+<td>0</td>
+<td>11,308</td>
+<td>9,492</td>
+<td>1,029</td>
+</tr>
+</tbody>
+</table></div>
+<h2>How to interpret the result</h2>
+<p>The 39 origins repeat across delays and speeds. These rows are correlated scenarios. A maximum-load optimizer can always consider the greedy route, so ties and driving costs matter. The model omits traffic, water crossings, availability changes, actual road networks and cold-chain constraints. The app's named stops are fictional. No real food was moved. A field test would need actual permitted donation records, partner acceptance windows, measured trip durations and confirmation of deliveries.</p>
+<h2>Reproduce</h2>
+<p>From the project folder, run <code>node research/replay.mjs</code>. This reads the frozen coordinates in <code>research/seattle.json</code> and runs the same optimizer in a separate process. To check the data source again, run <code>python research/locations.py</code>. It preserves the old fixture if the city directory changes.</p></main></html>
