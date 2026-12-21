@@ -419,8 +419,6 @@ export function mountRelay(open, dialog) {
     $('#links').hidden = true
     $('#pair').textContent = 'Try all roles'
     $('#scenario .kicker').textContent = 'Seattle · On-device practice'
-    $('#scenario p').textContent =
-      'Find another home for the blueberries before closing time. Play the pantry, volunteer and dispatcher in this tab.'
     $('#pair').onclick = () => start(false)
   }
   $('#practice').onclick = () => start(true)

@@ -20,6 +20,14 @@ with sync_playwright() as p:
         if width>680:
             assert page.locator('#scenario h2 span').bounding_box()['x']+page.locator('#scenario h2 span').bounding_box()['width']<=page.locator('.scene').bounding_box()['x']
     page.set_viewport_size({'width':390,'height':844})
+    page.tap('[href="./judge.html"]')
+    expect(page.locator("table")).to_contain_text("35 min")
+    for width in [320,390,768,1440]:
+        page.set_viewport_size({'width':width,'height':844})
+        assert page.evaluate('document.documentElement.scrollWidth')==width,width
+        check_targets('.go, header a, footer a')
+    page.set_viewport_size({'width':390,'height':844})
+    page.tap('.go')
     page.tap('#practice')
     expect(page.locator('#pantrySelect')).to_be_visible()
     for width in [320,360,390,430]:

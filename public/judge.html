@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Judge guide · Cratewise</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <style>
+      body {
+        font-size: 17px;
+        line-height: 1.55;
+      }
+      main,
+      header {
+        width: min(740px, 92%);
+        margin: auto;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 76px;
+      }
+      header a,
+      footer a,
+      .go {
+        display: inline-flex;
+        align-items: center;
+        min-height: 46px; min-width: 46px;
+      }
+      header .brand {
+        font-size: 23px;
+      }
+      header > a:last-child {
+        font-size: 15px;
+        font-weight: 700;
+      }
+      section {
+        padding: 26px 0;
+        border-bottom: 1px solid #bdc9ef;
+      }
+      section p {
+        margin-top: 12px;
+      }
+      .hero {
+        background: #253ea5;
+        color: white;
+        border-radius: 22px;
+        padding: clamp(20px, 5vw, 42px);
+      }
+      .hero .kicker {
+        color: #ffda73;
+      }
+      h1 {
+        font-size: clamp(32px, 6vw, 52px);
+        margin-top: 12px;
+        text-wrap: balance;
+      }
+      .go {
+        background: #ffcf55;
+        color: #12204c;
+        padding: 12px 18px;
+        border-radius: 10px;
+        margin-top: 18px;
+        text-decoration: none;
+        font-weight: 800;
+      }
+      .go:focus-visible {
+        outline-color: white;
+      }
+      h2 {
+        font-size: 28px;
+      }
+      ol {
+        padding-left: 24px;
+        margin-bottom: 0;
+      }
+      li {
+        margin: 10px 0;
+      }
+      li::marker {
+        font-weight: 800;
+        color: #2946b6;
+      }
+      footer {
+        padding: 14px 0 36px;
+        display: flex;
+        gap: 4px 20px;
+        flex-wrap: wrap;
+      }
+      .small {
+        font-size: 15px;
+        color: #4a5876;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 14px 0;
+        font-size: 16px;
+      }
+      th,
+      td {
+        padding: 10px 6px;
+        text-align: right;
+        border-bottom: 1px solid #cad5ea;
+      }
+      th:first-child {
+        text-align: left;
+      }
+      tbody tr:last-child {
+        background: #e6ecff;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"><img width="34" height="34" alt="" src="./mark.svg" />Cratewise</a
+      ><a href="./">Back to demo</a>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="kicker">Judge guide · Simulated rescue</div>
+        <h1>Eight crates, one closed pantry.</h1>
+        <p>
+          A volunteer needs somewhere to take donated blueberries. Can dispatch find space for all eight
+          crates and verify what actually came off the van?
+        </p>
+        <a class="go" href="./">Open the rescue →</a>
+      </section>
+      <section>
+        <h2>Try a refusal and a partial delivery</h2>
+        <ol>
+          <li>
+            Choose <b>Start a practice rescue</b>. In Pantry, tap <b>We’re closed</b>. On a phone,
+            switch roles with the tabs.
+          </li>
+          <li>
+            As the parked volunteer, report zero accepted. All eight stay aboard. In Dispatch, send
+            eight to Eastside Co-op.
+          </li>
+          <li>
+            Confirm departure. Report just <b>6</b> accepted with <b>No room</b>. Dispatch can now send
+            the last two to River House.
+          </li>
+          <li>
+            Confirm departure and receipt. Check <b>8 / 8</b>, then end the session and view the record.
+            To repeat, load the sample from Saved runs.
+          </li>
+        </ol>
+        <p class="small">
+          One browser tab plays all three roles. No account or key required. Independent devices require
+          the local Node server. No real deliveries or verified food safety decisions.
+        </p>
+      </section>
+      <section>
+        <h2>What does a better route cost?</h2>
+        <p>
+          In the separate <a href="./#planner">30-crate planner</a>, toggle Nearest first and Best
+          coverage. Both use the same allocation algorithm. Searching feasible stop orders gets more
+          produce to pantries before they close.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Sample route</th>
+              <th>Placed</th>
+              <th>Driving</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Nearest first</th>
+              <td>22 / 30</td>
+              <td>22 min</td>
+            </tr>
+            <tr>
+              <th>Best coverage</th>
+              <td>30 / 30</td>
+              <td>35 min</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          <b>8 additional crates cost 13 extra minutes.</b> Across 390 simulations using 39 Seattle-area
+          coordinates, the planner placed more in 237 cases and tied in 153. It added 1,178 driving
+          minutes overall at an assumed 25 km/h. <a href="./replay.html">Review the replay</a>.
+        </p>
+        <p class="small">
+          <a
+            href="https://www.fox13seattle.com/news/food-lifeline-gets-upgrade-to-help-feed-more-families-in-need"
+            >Seattle reporting in 2021</a
+          >
+          documented donations declined for lack of storage. Capacities, times, names and backup sites
+          here are fictional. No field impact has been measured.
+        </p>
+      </section>
+      <section>
+        <h2>Inside the Agentic Web entry</h2>
+        <p>
+          In the planner, test closures and inspect Agent activity. A Neuro SAN graph delegates route
+          and capacity checks. A deterministic solver enforces load and time limits. Dispatch approves
+          each change in the rescue.
+        </p>
+        <p>
+          The organizer’s
+          <a href="https://github.com/vinhbin/cratewise/blob/main/evidence/organizer-pages.txt"
+            >scripted Stage 1 check</a
+          >
+          passed locally. It observed shift inspection and cancellation of a proposed delay. It did not
+          test live model inference. Optional model chat may send data to a provider.
+        </p>
+        <p class="small">
+          <b>AI disclosure.</b> AI assisted substantially with the concept, code, visuals, tests and
+          copy. This prototype has no operator pilot or verified physical-phone trial.
+        </p>
+      </section>
+      <footer>
+        <a href="./">Return to demo</a><a href="./agent-manifest.json">Agent manifest</a
+        ><a href="./cratewise.network.json">Agent graph</a
+        ><a href="https://github.com/vinhbin/cratewise">Source and tests</a
+        ><a href="https://cognizant-agenticweb.devpost.com/rules">Challenge rules</a>
+      </footer>
+    </main>
+  </body>
+</html>
