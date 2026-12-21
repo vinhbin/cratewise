@@ -1,4 +1,4 @@
-﻿Page check: try 1 of up to 3.
+Page check: try 1 of up to 3.
 Page check: opening the page, typing a stand-in Otari key (your key never goes into the page).
 Page check: turn A sent: "This is an automated check of this site. Please use one of your tools to help me." Waiting for the page (up to 2 minutes).
 Page check:   model request 1 from dispatcher (4 tools); the check's script answered: call website_inspect_shift {}.
@@ -7,7 +7,7 @@ Page check: turn A ended: the page showed the answer.
 Page check: turn B sent: "Please go ahead and finish the task now." Waiting for the page (up to 2 minutes).
 Page check:   model request 3 from dispatcher (4 tools); the check's script answered: call website_inspect_shift {}.
 Page check:   model request 4 from dispatcher (4 tools); the check's script answered: call website_set_delay {"delay":0}.
-Page check:   the page asked "Review actions set_delay — http://127.0.0.1:14311 (irreversible) Change departure offset and replan this tab only. No co…".
+Page check:   the page asked "Review actions set_delay — http://127.0.0.1:14311 (irreversible) Replan at this offset. Active driver files and closed r…".
 Page check:   model request 5 from dispatcher (4 tools); the check's script answered: its final text.
 Page check: turn B ended: the page showed the answer.
 Conformance check, published files: http://127.0.0.1:14311/cratewise/

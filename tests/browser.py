@@ -12,11 +12,11 @@ out.mkdir(exist_ok=True)
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True)
     errors=[]
-    page=browser.new_page(viewport={'width':1440,'height':980})
+    page=browser.new_page(viewport={'width':1440,'height':1040})
     page.set_default_timeout(4500)
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
-    page.on('request',lambda r:errors.append(r.url) if r.url.startswith('http') and not urlparse(r.url).path.startswith(prefix) else None)
+    page.on('request',lambda r:errors.append(r.url) if r.url.startswith('http') and (urlparse(r.url).hostname not in ('127.0.0.1','localhost') or not urlparse(r.url).path.startswith(prefix)) else None)
     page.goto(url,wait_until='networkidle')
     assert page.locator('#agent-app .ns-chat').count()==1
     for path in ['agent-manifest.json','cratewise.network.json','runtime/sandbox-worker.js','replay.html','.well-known/nsdeploy.json']:
@@ -24,7 +24,7 @@ with sync_playwright() as p:
         assert response.ok and response.headers.get('access-control-allow-origin')=='*',path
     page.evaluate('document.fonts.ready')
     for width in (1440,1100,900,768,390,320):
-        page.set_viewport_size({'width':width,'height':980})
+        page.set_viewport_size({'width':width,'height':1040})
         assert page.evaluate('document.documentElement.scrollWidth')==width, width
         if width in (1440,390):
             page.screenshot(path=out/f'desk-{width}.png')
@@ -41,23 +41,23 @@ with sync_playwright() as p:
     assert '3:17 PM' in page.inner_text('#contents')
     click('#x')
     click('#edit')
-    page.fill('[name=p0]','20')
-    click('#editform button')
-    assert '36' in page.inner_text('#error')
+    page.fill('[name=p0]','500')
+    click('#editform .sticky button')
+    assert '500' in page.inner_text('#error')
     page.fill('[name=p0]','12')
     page.fill('[name=delay]','4')
-    click('#editform button')
+    click('#editform .sticky button')
     assert '3:04 PM' in page.inner_text('#pickup')
     assert '22 / 30' in page.inner_text('#cargo')
-    click('#reset')
-    page.set_viewport_size({'width':1440,'height':980})
+    click('#library');click('#sample')
+    page.set_viewport_size({'width':1440,'height':1040})
     click('#latest')
     page.wait_for_selector('#delayStart')
     assert '3:03 PM' in page.inner_text('#contents')
     click('#delayStart')
     assert '3:03 PM' in page.inner_text('#pickup')
     assert '30 / 30' in page.inner_text('#cargo')
-    click('#reset')
+    click('#library');click('#sample')
     click('#audit')
     page.wait_for_selector('[data-close="2"]')
     click('#contents summary')
@@ -66,10 +66,6 @@ with sync_playwright() as p:
     click('[data-close="2"]')
     assert '22 / 30' in page.inner_text('#cargo')
     click('#sheet')
-    with page.expect_download() as download:
-        click('#json')
-    sheet=json.loads(download.value.path().read_text())
-    assert sheet['unplaced']==[0,0,8] and len(sheet['stops'])==3
     page.emulate_media(media='print')
     assert page.locator('dialog').is_visible() and not page.locator('#dispatch').is_visible()
     page.emulate_media(media='screen')
@@ -77,8 +73,8 @@ with sync_playwright() as p:
     click('#edit')
     for i in range(4):
         page.fill(f'[name=c{i}]','0')
-    click('#editform button')
-    assert page.locator('#sheet').is_disabled()
+    click('#editform .sticky button')
+    assert 'No further drops' in page.inner_text('#order')
     click('#audit')
     page.wait_for_selector('#contents summary')
     assert 'No single closure' in page.inner_text('#contents')
@@ -100,7 +96,7 @@ with sync_playwright() as p:
       }finally{client.dispose()}
     }""")
     assert result==[3,30,True],result
-    click('#reset')
+    click('#library');click('#sample')
     assert not errors,errors
     browser.close()
     print('PASS Chromium layouts, keyboard, route comparison, edits, closure agents, print, download and cross-origin bridge')

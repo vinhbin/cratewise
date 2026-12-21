@@ -16,5 +16,8 @@
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "prettier": "3.10.3"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
   }
 }

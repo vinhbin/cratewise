@@ -1,174 +1,318 @@
 import { boot } from './runtime/index.js'
-import { defaults, solve, total, clock, places, products, explain, travel } from './solver.js'
-import { read, replace } from './state.js'
-import { map, crop, icon } from './art.js'
+import { solve, total, clock, explain, hhmm } from './solver.js'
+import * as store from './state.js'
+import { asInput, asCSV, safe, download } from './format.js'
+import { openEditor, onboarding } from './editor.js'
+import { driverFile } from './driver.js'
+import { crop, icon } from './art.js'
+import { map } from './geography.js'
 import { audit } from './audit.js'
-
-const $ = (selector) => document.querySelector(selector)
-const $$ = (selector) => [...document.querySelectorAll(selector)]
+const $ = (s) => document.querySelector(s),
+  $$ = (s) => [...document.querySelectorAll(s)]
 const panel = $('#panel')
 let mode = 'best',
-  shift,
+  record,
+  d,
   routes,
   plan,
-  timeout
+  timer
+const qty = (n) => n + ' crate' + (n === 1 ? '' : 's')
+const name = (id) => safe(d.locations[id].name)
+const time = (n) => clock(n, d.start)
+const contents = (a) =>
+  a
+    .map((n, i) => (n ? n + ' ' + safe(d.names[i].toLowerCase()) : ''))
+    .filter(Boolean)
+    .join(' · ') || 'None'
+const button = (id, label, primary = false) =>
+  '<button id="' + id + '" class="action' + (primary ? ' primary' : '') + '">' + label + '</button>'
 function notify(msg) {
   $('#toast').textContent = msg
   $('#toast').hidden = false
-  clearTimeout(timeout)
-  timeout = setTimeout(() => ($('#toast').hidden = true), 3500)
+  clearTimeout(timer)
+  timer = setTimeout(() => ($('#toast').hidden = true), 4200)
 }
-function modal(title, html) {
+function modal(title, html, wide = false) {
   $('#toast').hidden = true
   $('#modal-title').textContent = title
   $('#contents').innerHTML = html
+  panel.classList.toggle('wide', wide)
   if (!panel.open) panel.showModal()
   panel.scrollTop = 0
 }
-function qty(n) {
-  return n + ' crate' + (n === 1 ? '' : 's')
+function attempt(cb) {
+  try {
+    return cb()
+  } catch (err) {
+    if (panel.open) {
+      const p = document.createElement('p')
+      p.className = 'leftover'
+      p.setAttribute('role', 'alert')
+      p.textContent = err.message
+      $('#contents').prepend(p)
+      panel.scrollTop = 0
+    } else notify(err.message)
+  }
 }
-function contents(load) {
-  return load
-    .map((n, i) => (n ? n + ' ' + products[i].toLowerCase() : ''))
-    .filter(Boolean)
-    .join(' · ')
-}
-function dropList(p, detail = false) {
+function drops(p) {
   return (
     p.drops
-      .map((d, i) => {
-        const hint = explain(shift, p, d.id)
-        const warn = shift.sites[d.id - 1].close - d.finish <= 5
+      .map((a, i) => {
+        const site = d.sites[a.id - 1],
+          deadline = site.close - a.finish
         return (
-          '<div class="stop"><span class="dot">' +
+          '<button class="stop" data-id="' +
+          a.id +
+          '"><span class="dot">' +
           (i + 1) +
-          '</span><div><div class="pair"><strong>' +
-          places[d.id] +
+          '</span><span><span class="pair"><strong>' +
+          name(a.id) +
           '</strong><b>' +
-          clock(d.arrive) +
-          '</b></div>' +
-          '<div class="load">' +
-          contents(d.load) +
-          '</div><div class="pair"><span class="small">' +
-          qty(total(d.load)) +
-          (detail ? ' · Finish ' + clock(d.finish) : '') +
+          time(a.arrive) +
+          '</b></span>' +
+          '<span class="load">' +
+          contents(a.load) +
+          '</span><span class="pair"><span class="small">' +
+          qty(total(a.load)) +
           '</span><span class="' +
-          (warn ? 'warning' : 'small') +
+          (deadline <= 5 ? 'warning' : 'small') +
           '">' +
-          hint +
-          '</span></div></div></div>'
+          deadline +
+          ' min before close</span></span></span></button>'
         )
       })
-      .join('') || '<p>No drops fit. Check your supply, delay and pantry settings.</p>'
+      .join('') ||
+    '<p class="noStops">' +
+      (record.closed
+        ? 'Run closed. Review your delivery record.'
+        : 'No further drops fit the current load and time windows.') +
+      '</p>'
   )
 }
 function draw() {
-  shift = read()
-  routes = solve(shift)
+  record = store.status()
+  d = record.shift
+  if (record.issued) mode = record.issued.mode
+  routes = solve(d)
   plan = routes[mode]
-  const n = total(shift.supply)
-  const left = total(plan.leftover)
-  const extra = routes.best.placed - routes.nearest.placed
-  const driving = routes.best.drive - routes.nearest.drive
+  const left = total(plan.leftover),
+    gain = routes.best.placed - routes.nearest.placed,
+    drive = routes.best.drive - routes.nearest.drive
+  const started = record.history.length,
+    locked = record.issued || record.closed || record.live
+  const stage = record.closed
+    ? 'Closed'
+    : record.issued
+      ? 'With driver'
+      : started
+        ? 'Replanning'
+        : 'Planning'
+  $('#stage').textContent =
+    (record.demo ? 'Practice run' : 'Food rescue') + '  /  ' + d.date + '  /  ' + stage
+  $('h1').textContent = d.title
   $('#pickup').innerHTML =
     icon('pin') +
-    places[0] +
+    name(0) +
     ' <span>·</span> ' +
-    clock(shift.delay) +
-    ' departure <span>·</span> 1 van'
-  $('#city').innerHTML = map(plan)
-  $('#cargo').innerHTML =
-    '<div class="amount"><strong>' +
-    plan.placed +
-    '<em> / ' +
-    n +
-    '</em></strong><div>Crates placed</div></div>' +
-    products
-      .map(
-        (p, i) =>
-          '<div class="crop">' +
-          crop(i) +
-          '<div><strong>' +
-          (shift.supply[i] - plan.leftover[i]) +
-          '<em> / ' +
-          shift.supply[i] +
-          '</em></strong><div>' +
-          p +
-          '</div></div></div>',
-      )
-      .join('')
-  $('#order').innerHTML =
-    '<div class="pair"><h2>Delivery order</h2><span class="count">' +
-    plan.drops.length +
-    ' stop' +
-    (plan.drops.length === 1 ? '' : 's') +
-    '</span></div>' +
-    '<div class="sub">' +
-    icon('van') +
-    plan.drive +
-    ' min driving ' +
-    icon('clock') +
-    'Finish ' +
-    clock(plan.finish) +
-    '</div>' +
-    '<div class="drops">' +
-    dropList(plan) +
-    '</div>' +
-    (left ? '<div class="leftover">Unplaced · ' + contents(plan.leftover) + '</div>' : '')
+    time(d.delay) +
+    ' departure <span>·</span> ' +
+    (d.estimated ? 'Estimated drives' : record.demo ? 'Sample drives' : 'Entered drives')
+  $('#edit').disabled = !!locked
+  $('#edit').innerHTML = icon('sliders') + (started ? 'Adjust stops' : 'Edit run')
+  $('#sheet').disabled = !!record.live
+  $('#new').disabled = !!record.live
+  $('#scenario').hidden = !record.demo || !!record.saved
+  $('#pair').hidden = !!locked || !!started || !plan.placed
+  $('#sheet').innerHTML =
+    icon('sheet') +
+    (record.closed
+      ? 'View record'
+      : record.issued
+        ? 'Import report'
+        : plan.drops.length
+          ? 'Send to driver'
+          : 'Review run')
   $('#insight').innerHTML =
-    icon('info') +
-    '<div><b>' +
-    (extra
-      ? qty(extra) + ' more with best coverage.'
-      : 'Both routes place the same number of crates.') +
-    '</b> ' +
-    (driving === 0
-      ? 'Driving time is the same.'
-      : 'Best coverage takes ' +
-        Math.abs(driving) +
-        ' minutes ' +
-        (driving > 0 ? 'more' : 'less') +
-        ' driving than nearest first.') +
-    '</div><button class="bare" id="why">See why ' +
+    '<div><strong>' +
+    (gain ? '+' + gain + ' crates' : 'Same coverage') +
+    '</strong><span>Best coverage vs nearest first</span></div>' +
+    '<div class="breakdown"><b>' +
+    routes.best.placed +
+    ' vs ' +
+    routes.nearest.placed +
+    ' placed</b><span>' +
+    routes.best.drive +
+    ' vs ' +
+    routes.nearest.drive +
+    ' min driving</span></div>' +
+    '<div><strong>' +
+    (drive > 0 ? '+' : '') +
+    drive +
+    ' min</strong><span>Driving difference</span></div><button class="bare" id="why">Compare ' +
     icon('arrow') +
     '</button>'
   $('#why').onclick = compare
-  $$('[data-plan]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.plan === mode)))
-  $('#sheet').disabled = !plan.drops.length
+  $('#timeline').innerHTML =
+    '<div class="progress">' +
+    ['Plan load', 'Driver file', 'Record stops', 'Reconcile']
+      .map((s, i) => {
+        const step = record.closed ? 4 : record.issued ? 2 : started ? 3 : 0
+        return (
+          '<span class="' +
+          (i < step ? 'done' : i === step ? 'now' : '') +
+          '">' +
+          (i < step ? icon('check') : i + 1) +
+          ' ' +
+          s +
+          '</span>'
+        )
+      })
+      .join('') +
+    '</div>' +
+    (started || locked
+      ? '<div class="handoff"><div><strong>' +
+        total(store.totals(record)) +
+        ' delivered</strong> · ' +
+        total(d.supply) +
+        ' aboard' +
+        (record.issued ? ' · File ' + record.issued.id.slice(0, 8) : '') +
+        '<p>' +
+        (record.issued
+          ? 'Return a driver report or download the same file again.'
+          : record.closed
+            ? 'This run is closed. The delivery record is available locally.'
+            : 'Route recalculated from ' +
+              name(0) +
+              ' at ' +
+              time(d.delay) +
+              '. Previous stops are excluded.') +
+        '</p></div>' +
+        button('history', 'View record') +
+        '</div>'
+      : '')
+  if ($('#history')) $('#history').onclick = historyView
+  $('#city').innerHTML = map(d, record.closed ? { drops: [] } : plan)
+  $('#cargo').innerHTML =
+    '<div class="amount"><strong>' +
+    (record.closed ? total(store.totals(record)) : plan.placed) +
+    '<em> / ' +
+    total(record.closed ? record.initial.supply : d.supply) +
+    '</em></strong><div>' +
+    (record.closed ? 'Delivered' : 'Crates placed') +
+    '</div></div>' +
+    d.names
+      .map(
+        (s, i) =>
+          '<div class="crop">' +
+          (record.demo ? crop(i) : icon('box')) +
+          '<div><strong>' +
+          (record.closed ? store.totals(record)[i] : d.supply[i] - plan.leftover[i]) +
+          '<em> / ' +
+          (record.closed ? record.initial.supply[i] : d.supply[i]) +
+          '</em></strong><div>' +
+          safe(s) +
+          '</div></div></div>',
+      )
+      .join('')
+  $('#order').innerHTML = record.closed
+    ? '<h2>Delivery record</h2>' + ledger(record.history)
+    : '<div class="pair"><h2>Delivery order</h2><span class="count">' +
+      plan.drops.length +
+      ' stops</span></div>' +
+      '<div class="sub">' +
+      icon('van') +
+      plan.drive +
+      ' min driving ' +
+      icon('clock') +
+      'Finish ' +
+      time(plan.finish) +
+      '</div>' +
+      '<div class="drops">' +
+      drops(plan) +
+      '</div>' +
+      (left ? '<div class="leftover">Unplaced · ' + contents(plan.leftover) + '</div>' : '')
+  $('#actions').innerHTML =
+    '<div class="buttons">' +
+    (record.saved ? '<span class="small">Saved on this device</span>' : button('saveRun', 'Save run')) +
+    button('files', 'Export') +
+    (record.demo ? button('reset', 'Reset sample') : '') +
+    (!locked && started ? button('closeRun', 'Close run') : '') +
+    '</div><p>' +
+    (record.demo
+      ? 'Practice only. Real Seattle coordinates, fictional recipients and timing.'
+      : 'Private run. Verify receiving arrangements and directions before departure.') +
+    '</p>'
+  $('#files').onclick = exportsView
+  if (
+    record.live &&
+    !sessionStorage.getItem('cratewise.live.v2') &&
+    !sessionStorage.getItem('cratewise.device.token')
+  ) {
+    $('#actions .buttons').insertAdjacentHTML('afterbegin', button('recover', 'Recover snapshot'))
+    $('#recover').onclick = () => {
+      if (
+        confirm(
+          'Only recover after ending the live server and confirming the last report independently. Other links may still be active. Recover the last saved quantities?',
+        )
+      )
+        attempt(store.recover)
+    }
+  }
+  if ($('#saveRun')) $('#saveRun').onclick = saveView
+  if ($('#reset')) $('#reset').onclick = () => store.start()
+  if ($('#closeRun')) $('#closeRun').onclick = closeView
+  $$('.analysis,#insight,.maphead').forEach((el) => (el.hidden = record.closed))
+  $$('[data-plan]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.plan === mode))
+    b.disabled = !!locked
+  })
+  $$('[data-id]').forEach((b) => (b.onclick = () => inspect(Number(b.dataset.id))))
 }
 function inspect(id) {
-  if (!id) return edit()
-  const site = shift.sites[id - 1]
-  const drop = plan.drops.find((d) => d.id === id)
-  const crops = products.filter((_, k) => site.accepts[k])
+  const location = d.locations[id]
+  const s = d.sites[id - 1],
+    drop = plan.drops.find((a) => a.id === id)
   modal(
-    places[id],
+    location.name,
     '<p>' +
-      qty(site.capacity) +
-      ' capacity · Closes ' +
-      clock(site.close) +
-      '</p><h3>Accepts</h3><p>' +
-      (crops.join(', ') || 'No produce') +
-      '</p><h3>Current plan</h3><p>' +
-      (drop
-        ? clock(drop.arrive) + ' to ' + clock(drop.finish) + '<br>' + contents(drop.load) + '<br>'
-        : '') +
-      explain(shift, plan, id) +
-      '.</p><p>' +
-      travel[0][id] +
-      ' minutes direct from the market.</p><button class="action" id="change">Edit shift</button>',
+      safe(location.address) +
+      '<br>' +
+      location.lat +
+      ', ' +
+      location.lon +
+      '</p>' +
+      (id
+        ? '<h3>Receiving</h3><p>' +
+          time(s.open) +
+          ' – ' +
+          time(s.close) +
+          ' · ' +
+          qty(s.capacity) +
+          ' capacity · ' +
+          s.service +
+          ' min service</p><p>Accepts ' +
+          (d.names
+            .filter((_, k) => s.accepts[k])
+            .map(safe)
+            .join(', ') || 'nothing') +
+          '</p><h3>Current plan</h3><p>' +
+          (drop
+            ? time(drop.arrive) + ' to ' + time(drop.finish) + ' · ' + contents(drop.load) + '<br>'
+            : '') +
+          explain(d, plan, id) +
+          '.</p>'
+        : '<p>Depart ' + time(d.delay) + ' · ' + contents(d.supply) + '</p>') +
+      '<h3>Drive times from here</h3>' +
+      d.locations
+        .map((_, k) => (k === id ? '' : '<p>' + name(k) + ' · ' + d.matrix[id][k] + ' min</p>'))
+        .join(''),
   )
-  $('#change').onclick = edit
 }
 function compare() {
-  const { nearest, best, checked } = routes
-  const missed = best.drops.filter((d) => !nearest.drops.some((n) => n.id === d.id))
   modal(
     'Compare routes',
-    '<p>Best coverage tries every feasible order, places as many crates as possible, then breaks ties by earliest finish. Nearest first drives to the closest useful open stop. Both can reassign crates between stops.</p>' +
-      '<div class="comparison">' +
-      [best, nearest]
+    '<p>Both routes use the same crate allocator. Best coverage tries every feasible order, then breaks ties by earliest finish. Nearest first selects the closest useful next stop.</p><div class="comparison">' +
+      [routes.best, routes.nearest]
         .map(
           (p, i) =>
             '<section><h3>' +
@@ -177,210 +321,403 @@ function compare() {
             qty(p.placed) +
             '</h2><p>' +
             p.drive +
-            ' min drive · Ends ' +
-            clock(p.finish) +
+            ' min driving · Ends ' +
+            time(p.finish) +
             '</p><p>' +
-            (p.drops.map((d) => places[d.id]).join(' → ') || 'No stops') +
+            (p.drops.map((a) => name(a.id)).join(' → ') || 'No stops') +
             '</p><b>Unplaced</b><p>' +
-            (contents(p.leftover) || 'None') +
+            contents(p.leftover) +
             '</p></section>',
         )
         .join('') +
       '</div>' +
-      missed
+      routes.best.drops
+        .filter((a) => !routes.nearest.drops.some((b) => a.id === b.id))
         .map(
-          (d) =>
+          (a) =>
             '<p><b>' +
-            places[d.id] +
+            name(a.id) +
             '</b> closes at ' +
-            clock(shift.sites[d.id - 1].close) +
-            '. Best coverage finishes this drop at ' +
-            clock(d.finish) +
+            time(d.sites[a.id - 1].close) +
+            '. Best coverage finishes there at ' +
+            time(a.finish) +
             ' and places ' +
-            qty(total(d.load)) +
-            ' there.</p>',
+            qty(total(a.load)) +
+            '.</p>',
         )
         .join('') +
       '<p>' +
-      checked +
-      ' feasible orders checked, including staying at the market. Each drop takes four minutes.</p>',
+      routes.checked +
+      ' feasible orders checked, including no trip.</p>',
   )
 }
-function edit() {
+function saveView() {
   modal(
-    'Edit shift',
-    '<form id="editform"><h3>Van load · 36 crates maximum</h3><div class="fields">' +
-      products
+    'Save this run?',
+    '<p>Save names, coordinates and quantities in this browser on this device. Other users of this browser profile may see them. Delete a saved run from Saved runs. There is no cloud backup.</p>' +
+      button('confirmSave', 'Save on this device', true),
+  )
+  $('#confirmSave').onclick = () => attempt(() => store.save())
+}
+function exportsView() {
+  const current = asInput(d)
+  modal(
+    'Export run',
+    '<p>These files contain private locations and quantities. The record includes the original load, issued route if active and all returned outcomes. Templates contain only the current unvisited stops.</p>' +
+      button('report', 'Download full record', true) +
+      (d.sites.length
+        ? '<div class="buttons">' +
+          button('csv', 'Current CSV') +
+          button('json', 'Current JSON') +
+          '</div>'
+        : ''),
+  )
+  $('#report').onclick = () =>
+    download('cratewise-record.json', { ...record, delivered: store.totals(record) })
+  if ($('#csv')) {
+    $('#csv').onclick = () => download('cratewise-run.csv', asCSV(current), 'text/csv')
+    $('#json').onclick = () => download('cratewise-run.json', current)
+  }
+}
+function library() {
+  const saved = store.runs()
+  modal(
+    'Saved runs',
+    '<p>These records are stored only in this browser. Opening one replaces the current unsaved draft.</p>' +
+      (saved
         .map(
-          (p, i) =>
+          (r) =>
+            '<div class="risk"><strong>' +
+            safe(r.shift.title) +
+            '</strong><p>' +
+            r.shift.date +
+            ' · ' +
+            (r.closed ? 'Closed' : r.issued ? 'With driver' : 'Planning') +
+            ' · ' +
+            total(store.totals(r)) +
+            ' delivered · ' +
+            r.id.slice(0, 8) +
+            '</p><div class="buttons"><button class="action" data-open="' +
+            r.id +
+            '">Open</button><button class="bare" data-erase="' +
+            r.id +
+            '">Delete</button></div></div>',
+        )
+        .join('') || '<p>No runs saved yet.</p>') +
+      button('sample', 'Load practice run'),
+  )
+  $$('[data-open]').forEach((b) => (b.onclick = () => attempt(() => store.activate(b.dataset.open))))
+  $$('[data-erase]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        if (confirm('Delete this run and its local history? Any driver file will stop matching.'))
+          attempt(() => {
+            store.erase(b.dataset.erase)
+            library()
+          })
+      }),
+  )
+  $('#sample').onclick = () => store.start()
+}
+function ledger(logs) {
+  return logs
+    .map(
+      (h) =>
+        '<div class="entry"><h3>' +
+        safe(h.origin) +
+        ' · ' +
+        h.pickup +
+        '</h3><span class="small">File ' +
+        h.ticket.slice(0, 8) +
+        '</span>' +
+        h.visits
+          .map(
+            (v) =>
+              '<div class="risk"><div class="pair"><strong>' +
+              safe(v.place) +
+              '</strong><span>' +
+              v.time +
+              '</span></div><p>' +
+              v.outcome +
+              ' · ' +
+              total(v.accepted) +
+              ' of ' +
+              total(v.planned) +
+              (v.reason ? ' · ' + safe(v.reason) : '') +
+              (v.early || v.late ? ' · Outside window' : '') +
+              '</p><div class="small">Accepted · ' +
+              contents(v.accepted) +
+              '</div></div>',
+          )
+          .join('') +
+        '</div>',
+    )
+    .join('')
+}
+function historyView() {
+  modal(
+    'Delivery record',
+    '<h3>' +
+      total(store.totals(record)) +
+      ' of ' +
+      total(record.initial.supply) +
+      ' delivered</h3><p>Still aboard · ' +
+      contents(d.supply) +
+      '</p>' +
+      (ledger(record.history) || '<p>No report has been applied yet.</p>') +
+      '<div class="buttons">' +
+      button('archive', 'Export record') +
+      (!record.closed && !record.issued ? button('finish', 'Close run', true) : '') +
+      '</div>',
+  )
+  $('#archive').onclick = exportsView
+  if ($('#finish')) $('#finish').onclick = closeView
+}
+function closeView() {
+  modal(
+    'Close this run?',
+    '<p>Remaining on board · ' +
+      contents(d.supply) +
+      '. The record keeps this surplus separate from delivered crates. Verify the final disposition separately.</p>' +
+      button('end', 'Close and save', true),
+  )
+  $('#end').onclick = () => attempt(() => store.closeRun())
+}
+function downloadDriver(ticket) {
+  download('driver-' + ticket.id.slice(0, 8) + '.html', driverFile(ticket), 'text/html')
+}
+function driver() {
+  if (record.closed || (!plan.drops.length && !record.issued)) return historyView()
+  const ticket = record.issued
+  if (ticket) {
+    modal(
+      'Return driver report',
+      '<div class="kicker">Active file ' +
+        ticket.id.slice(0, 8) +
+        '</div><h3>' +
+        safe(ticket.title) +
+        '</h3><p>Choose the JSON report from the driver. Review it before updating inventory. A partial report retires this driver file and starts a new plan at the last recorded stop.</p><input id="receipt" type="file" accept=".json"><p id="error" role="alert"></p>' +
+        '<div class="buttons">' +
+        button('redownload', 'Download driver file') +
+        button('cancel', 'Revoke file') +
+        '</div><p>The file works offline and cannot receive cancellations. Contact the driver separately before revoking or replacing it.</p>',
+    )
+    $('#redownload').onclick = () => downloadDriver(ticket)
+    $('#cancel').onclick = () => {
+      if (
+        confirm(
+          'Has the driver stopped using this file? Revoking prevents its reports from being applied.',
+        )
+      )
+        attempt(() => store.revoke())
+    }
+    $('#receipt').onchange = async (e) => {
+      const f = e.target.files[0]
+      if (!f) return
+      try {
+        if (f.size > 131072) throw Error('Report too large. Choose the JSON returned by the driver.')
+        const receipt = JSON.parse(await f.text())
+        if (!e.target.isConnected) return
+        const next = store.prepareReceipt(record, receipt),
+          latest = next.history.at(-1)
+        const remainder = solve(next.shift).best
+        modal(
+          'Review driver report',
+          '<div class="kicker">File ' +
+            ticket.id.slice(0, 8) +
+            '</div>' +
+            ledger([latest]) +
+            '<h3>' +
+            total(next.shift.supply) +
+            ' crates still aboard</h3><p>' +
+            contents(next.shift.supply) +
+            '</p><p>' +
+            (next.closed
+              ? 'All crates accounted for. This will close the run.'
+              : 'From ' +
+                safe(next.shift.locations[0].name) +
+                ', ' +
+                qty(remainder.placed) +
+                ' can still be placed using the remaining sites.') +
+            '</p><p>Confirm that the driver has stopped using this file. The report is self-reported and cannot be applied twice.</p>' +
+            button('acceptReceipt', next.closed ? 'Apply and close run' : 'Apply and replan', true),
+        )
+        $('#acceptReceipt').onclick = () =>
+          attempt(() => {
+            store.confirm(receipt)
+            window.scrollTo(0, 0)
+            notify('Report applied and saved.')
+          })
+      } catch (err) {
+        if (e.target.isConnected)
+          $('#error').textContent =
+            err instanceof SyntaxError ? 'Choose a valid driver JSON report.' : err.message
+      }
+    }
+    return
+  }
+  modal(
+    'Driver handoff',
+    '<div class="kicker">' +
+      (record.demo ? 'Practice only · ' : '') +
+      (mode === 'best' ? 'Best coverage' : 'Nearest first') +
+      '</div><h3>' +
+      name(0) +
+      ' · ' +
+      time(d.delay) +
+      '</h3><p>Load · ' +
+      contents(d.supply) +
+      '</p><div id="sheetStops">' +
+      plan.drops
+        .map(
+          (a) =>
+            '<div class="risk"><strong>' +
+            name(a.id) +
+            '</strong><div>' +
+            time(a.arrive) +
+            ' – ' +
+            time(a.finish) +
+            ' · ' +
+            contents(a.load) +
+            '</div><div class="small">' +
+            safe(d.locations[a.id].address) +
+            '</div></div>',
+        )
+        .join('') +
+      '</div><p>Unplaced · ' +
+      contents(plan.leftover) +
+      '</p><p>Issuing saves this run in this browser and locks the route. Transfer the HTML file privately. The driver opens it in a browser, records each stop offline, then saves a JSON report for you. No message is sent.</p>' +
+      '<div class="buttons">' +
+      button('issue', 'Issue offline file', true) +
+      button('print', 'Print') +
+      '</div>',
+  )
+  $('#issue').onclick = () =>
+    attempt(() => {
+      const t = store.issue(mode)
+      downloadDriver(t)
+      notify('Driver file issued. Import the report when it returns.')
+    })
+  $('#print').onclick = () => window.print()
+}
+function adjust() {
+  modal(
+    'Adjust remaining sites',
+    '<p>The van load and recorded visits are fixed. Update open capacity and the departure from your last stop.</p><form id="adjust">' +
+      '<label>Leave at<input type="time" min="' +
+      hhmm(d.start + d.delay) +
+      '" required value="' +
+      hhmm(d.start + d.delay) +
+      '" name="time"></label>' +
+      d.sites
+        .map(
+          (s, i) =>
             '<label>' +
-            p +
-            '<input type="number" required name="p' +
+            name(i + 1) +
+            ' capacity<input name="c' +
             i +
-            '" min="0" max="20" value="' +
-            shift.supply[i] +
+            '" type="number" required min="0" max="500" value="' +
+            s.capacity +
             '"></label>',
         )
         .join('') +
-      '</div>' +
-      '<label class="delay">Minutes after 3 PM<input type="number" name="delay" required min="0" max="60" value="' +
-      shift.delay +
-      '"></label><h3>Pantries</h3><p>Set capacity to zero to close a site. Every drop must finish by closing time.</p>' +
-      shift.sites
-        .map(
-          (s, i) =>
-            '<fieldset><legend>' +
-            places[i + 1] +
-            '</legend><div class="fields"><label>Capacity<input required type="number" min="0" max="36" name="c' +
-            i +
-            '" value="' +
-            s.capacity +
-            '"></label><label>Closes<input required type="time" min="15:01" max="17:00" name="t' +
-            i +
-            '" value="' +
-            (15 + Math.floor(s.close / 60)) +
-            ':' +
-            String(s.close % 60).padStart(2, '0') +
-            '"></label></div><div class="checks">' +
-            products
-              .map(
-                (p, k) =>
-                  '<label><input type="checkbox" name="a' +
-                  i +
-                  k +
-                  '" ' +
-                  (s.accepts[k] ? 'checked' : '') +
-                  '>' +
-                  p +
-                  '</label>',
-              )
-              .join('') +
-            '</div></fieldset>',
-        )
-        .join('') +
-      '<div class="sticky"><div role="alert" id="error"></div><button class="action primary">Update route</button></div></form>',
+      '<button class="action primary">Update route</button></form>',
   )
-  $('#editform').onsubmit = (e) => {
+  $('#adjust').onsubmit = (e) => {
     e.preventDefault()
-    const f = new FormData(e.target)
-    const d = {
-      delay: Number(f.get('delay')),
-      supply: products.map((_, i) => Number(f.get('p' + i))),
-      sites: shift.sites.map((s, i) => {
-        const [h, m] = f
-          .get('t' + i)
-          .split(':')
-          .map(Number)
-        return {
-          capacity: Number(f.get('c' + i)),
-          close: (h - 15) * 60 + m,
-          accepts: products.map((_, k) => f.has('a' + i + k)),
-        }
-      }),
-    }
-    try {
-      replace(d)
-      notify('Shift updated. Best coverage recalculated.')
-    } catch (error) {
-      $('#error').textContent = error.message
-    }
+    const f = new FormData(e.target),
+      next = store.read(),
+      [h, m] = f.get('time').split(':').map(Number)
+    next.delay = h * 60 + m - next.start
+    next.sites.forEach((s, i) => (s.capacity = +f.get('c' + i)))
+    attempt(() => store.replace(next))
   }
 }
-function driver() {
-  const label = mode === 'best' ? 'Best coverage' : 'Nearest first'
-  const brief = {
-    exercise: true,
-    mode: label,
-    pickup: places[0],
-    depart: clock(shift.delay),
-    products,
-    load: shift.supply,
-    unplaced: plan.leftover,
-    stops: plan.drops.map((d) => ({
-      site: places[d.id],
-      arrive: clock(d.arrive),
-      finish: clock(d.finish),
-      closes: clock(shift.sites[d.id - 1].close),
-      unload: d.load,
-    })),
-  }
-  modal(
-    'Driver sheet',
-    '<div class="kicker">' +
-      label +
-      ' · Sample shift</div><h3>' +
-      places[0] +
-      ' · ' +
-      clock(shift.delay) +
-      '</h3><p>Load ' +
-      contents(shift.supply) +
-      '</p>' +
-      dropList(plan, true) +
-      '<p>Unplaced · ' +
-      (contents(plan.leftover) || 'None') +
-      '</p><p>Fictional exercise. No one has been contacted.</p><div class="buttons"><button class="action primary" id="print">Print sheet</button><button class="action" id="json">Save JSON</button></div>',
-  )
-  $('#print').onclick = () => window.print()
-  $('#json').onclick = () => {
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(
-      new Blob([JSON.stringify(brief, null, 2)], { type: 'application/json' }),
-    )
-    link.download = 'cratewise-driver-sheet.json'
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(link.href), 5000)
-  }
-}
-async function check() {
-  const current = shift
-  modal('Pantry closure test', '<p>Checking every active pantry with the local agent network…</p>')
+async function check(goal) {
+  const current = record
+  modal(goal === 'delay' ? 'Latest departure' : 'Closure test', '<p>Running local agents…</p>')
   try {
-    const { comparison, closures, steps } = await audit()
-    if (shift !== current || !panel.open || $('#modal-title').textContent !== 'Pantry closure test')
+    const r = await audit(goal)
+    if (record !== current || !panel.open || !$('#contents').innerText.includes('Running local agents'))
       return
-    const max = closures[0]?.lost
-    const critical = closures.filter((c) => c.lost === max).map((c) => c.site)
-    $('#contents').innerHTML =
-      '<div class="kicker">Local agents · No API key</div><h3>' +
-      (max ? 'Confirm ' + critical.join(' or ') + ' first.' : 'No single closure reduces coverage.') +
-      '</h3><p>Best coverage places ' +
-      qty(comparison.optimal.placed) +
-      '. Each test removes one pantry and finds a new route. Apply a closure to change this tab only.</p>' +
-      closures
-        .map(
-          (c) =>
-            '<div class="risk pair"><div><strong>' +
-            c.site +
-            '</strong><div>' +
-            c.alternative.placed +
-            ' placed · ' +
-            c.lost +
-            ' lost</div></div><button class="action" data-close="' +
-            c.id +
-            '" aria-label="Apply closure of ' +
-            c.site +
-            '">Apply</button></div>',
-        )
-        .join('') +
+    const log =
       '<details><summary>Agent activity · ' +
-      steps.length +
-      ' calls</summary><p>The dispatcher uses a rule-based policy. The route analyst checks the current plan, then the capacity analyst tests each available pantry when there are placements.</p><ol>' +
-      steps.map((s) => '<li><code>' + s + '</code></li>').join('') +
+      r.steps.length +
+      ' calls</summary><ol>' +
+      r.steps.map((s) => '<li><code>' + safe(s) + '</code></li>').join('') +
       '</ol></details>'
+    const locked = record.issued || record.closed
+    let html = '<div class="kicker">Local agents · No API key</div>'
+    if (goal === 'delay') {
+      if (!r.target) html += '<p>No placements possible.</p>'
+      else
+        html +=
+          '<h3>' +
+          time(r.latest) +
+          ' · ' +
+          (r.latest - r.initial) +
+          ' min to spare</h3><p>Latest start that still places ' +
+          qty(r.target) +
+          ' with best coverage. Leave a buffer for real driving conditions.</p>' +
+          r.trials
+            .map(
+              (t) =>
+                '<div class="risk pair"><b>' +
+                t.time +
+                '</b><span>' +
+                qty(t.placed) +
+                ' placed</span></div>',
+            )
+            .join('') +
+          (!locked && r.latest > r.initial
+            ? button('delayStart', 'Try ' + time(r.latest) + ' departure', true)
+            : '')
+    } else {
+      const max = r.closures[0]?.lost
+      html +=
+        '<h3>' +
+        (max
+          ? 'Confirm ' +
+            r.closures
+              .filter((c) => c.lost === max)
+              .map((c) => name(c.id))
+              .join(' or ') +
+            ' first.'
+          : 'No single closure reduces coverage.') +
+        '</h3><p>Best coverage places ' +
+        qty(r.comparison.optimal.placed) +
+        '. Each test removes one recipient and replans.</p>' +
+        r.closures
+          .map(
+            (c) =>
+              '<div class="risk pair"><div><strong>' +
+              name(c.id) +
+              '</strong><div>' +
+              c.alternative.placed +
+              ' placed · ' +
+              c.lost +
+              ' lost</div></div>' +
+              (!locked ? '<button class="action" data-close="' + c.id + '">Apply</button>' : '') +
+              '</div>',
+          )
+          .join('')
+    }
+    $('#contents').innerHTML = html + log
+    if ($('#delayStart'))
+      $('#delayStart').onclick = () => attempt(() => store.replace({ ...d, delay: r.latest }))
     $$('[data-close]').forEach(
       (b) =>
-        (b.onclick = () => {
-          const d = read()
-          d.sites[Number(b.dataset.close) - 1].capacity = 0
-          replace(d)
-          notify('Closure applied. Best coverage recalculated.')
-          window.scrollTo(0, 0)
-        }),
+        (b.onclick = () =>
+          attempt(() => {
+            const next = store.read()
+            next.sites[Number(b.dataset.close) - 1].capacity = 0
+            store.replace(next)
+            window.scrollTo(0, 0)
+          })),
     )
   } catch (error) {
     console.error(error)
-    $('#contents').textContent =
-      'The agent network could not check closures. Reload the page and try again.'
+    $('#contents').textContent = 'Local agents could not complete this check. Reload and try again.'
   }
 }
 $$('[data-icon]').forEach((b) => b.insertAdjacentHTML('afterbegin', icon(b.dataset.icon)))
@@ -402,76 +739,23 @@ $('#city').onkeydown = (e) => {
   }
 }
 $('#x').onclick = () => panel.close()
-$('#local').onclick = $('#audit').onclick = check
-$('#latest').onclick = async () => {
-  const current = shift
-  const title = 'Latest departure'
-  modal(title, '<p>Testing departure delays?</p>')
-  try {
-    const { target, initial, latest, trials, steps } = await audit('delay')
-    if (shift !== current || !panel.open || $('#modal-title').textContent !== title) return
-    if (!target)
-      return modal(
-        title,
-        '<p>No placements are possible at this departure time. Change the load or reopen a pantry first.</p>',
-      )
-    modal(
-      title,
-      '<div class="kicker">Local agents ? No API key</div><h3>' +
-        clock(latest) +
-        ' ? ' +
-        (latest - initial) +
-        ' min to spare</h3><p>This is the latest start within the 3?4 PM departure window that still places ' +
-        qty(target) +
-        ' using best coverage. Driving times are fixed estimates, so leave a buffer.</p>' +
-        trials
-          .sort((a, b) => a.time.localeCompare(b.time))
-          .map(
-            (t) =>
-              '<div class="risk pair"><b>' +
-              t.time +
-              '</b><span>' +
-              qty(t.placed) +
-              ' placed</span></div>',
-          )
-          .join('') +
-        (latest > initial
-          ? '<button class="action primary" id="delayStart">Try ' +
-            clock(latest) +
-            ' departure</button>'
-          : '') +
-        '<details><summary>Agent activity ? ' +
-        steps.length +
-        ' calls</summary><p>The route analyst narrows the possible departure window after each comparison.</p><ol>' +
-        steps.map((s) => '<li><code>' + s + '</code></li>').join('') +
-        '</ol></details>',
-    )
-    if ($('#delayStart')) $('#delayStart').onclick = () => replace({ ...read(), delay: latest })
-  } catch (error) {
-    console.error(error)
-    $('#contents').textContent = 'Could not calculate a latest departure. Reload the page to retry.'
-  }
-}
-$('#edit').onclick = edit
+$('#local').onclick = $('#audit').onclick = () => check('closures')
+$('#latest').onclick = () => check('delay')
+$('#edit').onclick = () => (record.history.length ? adjust() : openEditor(modal, 'edit'))
+$('#new').onclick = () => onboarding(modal)
+$('#library').onclick = () => attempt(library)
 $('#compare').onclick = compare
 $('#sheet').onclick = driver
-$('#reset').onclick = () => {
-  replace(defaults)
-  notify('Sample shift restored.')
-}
 window.addEventListener('shiftchange', () => {
   mode = 'best'
   draw()
   panel.close()
 })
-function nav() {
-  $$('nav a').forEach((a) =>
-    a.setAttribute('aria-current', a.hash === (location.hash || '#dispatch') ? 'page' : 'false'),
-  )
-}
-window.addEventListener('hashchange', nav)
-nav()
 draw()
+{
+  const { mountRelay } = await import('./relay.js')
+  mountRelay(modal, panel)
+}
 try {
   await boot('#agent-app', {
     originUrl: new URL('./', import.meta.url).href,
@@ -479,5 +763,5 @@ try {
   })
 } catch (err) {
   console.error(err)
-  $('#agent-app').textContent = 'Could not load the agent desk. Reload to retry.'
+  $('#agent-app').textContent = 'Could not load agent chat. Reload to retry.'
 }

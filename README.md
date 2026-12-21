@@ -1,62 +1,72 @@
 # Cratewise
 
-[Open the browser demo](https://vinhbin.github.io/cratewise/)
+**A pantry closes while eight crates of blueberries are on the way. Who can take them now?**
 
-A volunteer has a van full of market produce. The only kitchen that takes blueberries closes in 17 minutes. Which stop should come first?
+Cratewise connects a volunteer, a receiving pantry and a dispatcher. The pantry changes its capacity. Once parked, the driver reports what actually came off the van. The dispatcher can send a new assignment and reconcile what remains.
 
-[Plan and evidence](PLAN.md) · [Seattle replay](research/Seattle%20replay.md) · [Submission and eligibility](SUBMISSION.md) · [Human video outline](DEMO.md)
+[Practice rescue](https://vinhbin.github.io/cratewise/) · [Source](https://github.com/vinhbin/cratewise) · [Practice walkthrough](DEMO.md) · [Plan and evidence](PLAN.md) · [Seattle replay](research/Seattle%20replay.md) · [Entry draft](SUBMISSION.md)
 
-## Start
+## Try it in one tab
 
-Run from this directory with Node 22 or newer. No package installation, account or key is needed for the planner or the local agent tests.
+Open the practice rescue above and choose **Start a practice rescue**. Dispatch, pantry and volunteer share a single on-device session. Use the role tabs on a phone. You can reload this tab during the exercise. The session expires after 90 minutes. The static site never pairs other devices. Use fictional data on the hosted site.
+
+## Start on this computer
+
+Use Node 22+ in this folder. The QR dependency is recorded in the lockfile. On a fresh copy install it with `npm ci --ignore-scripts` first. No account, map API or AI key is needed for dispatch.
 
 ```sh
 npm start
 ```
 
-Open [Cratewise](http://127.0.0.1:4311/). On Windows, use `node server.js` if PowerShell restricts npm scripts. The loopback server serves only the public directory.
+Open [Cratewise locally](http://127.0.0.1:4311/). Running `node server.js` also works. The default listener is loopback only.
 
-1. Switch to **Nearest first**. Eight blueberry crates lose their only receiver.
-2. Choose **Best coverage**. All 30 crates fit with 13 extra minutes of driving. Open **Compare**.
-3. Click **Latest start**, inspect the agent calls and try the suggested departure. Under **Edit shift**, change the delay from three to four minutes. Eight crates drop out.
-4. **Reset**, then **Test closures**. Apply one closure. **Driver sheet** lets you save JSON or print the revised instructions.
-5. **Agent desk** exposes the graph and optional model chat. The default Otari route requires a visitor key. Provider charges may apply. A selected provider may receive messages and shift data. The reference UI can save provider settings and credentials in your browser. Avoid sensitive data and delete saved setups on shared devices.
+## Walk through either version
 
-The desk uses fictional locations and fixed driving times. Tab edits reset on reload. No real dispatch, acceptance or food safety assessment occurs. A [separate replay](public/replay.html) uses public Seattle coordinates and simulated operations.
+1. **Start a practice rescue** opens a fictional Seattle case. Both phone panels are active clients. On a narrow screen switch roles at the top.
+2. The pantry selects **We’re closed**. The moving van keeps its assignment until the volunteer reports the outcome at that stop. In the volunteer panel, once parked, check zero accepted, Closed and the actual completion time. Choose **Report from this stop**.
+3. Dispatch sees a suggested alternate receiver. Choose **Send 8 to Eastside Co-op**. The volunteer confirms the load and departure. Try accepting six with **No room**. Send the remaining two to River House. Confirm the last drop.
+4. Review the log. **End session** revokes links. Inspect the delivery record or download it. The exercise assumes availability and estimated drives. No actual delivery takes place.
 
-## Architecture
+[Initial case](evidence/live-start.png) · [Reassignment](evidence/live-reassign.png) · [Outcome](evidence/live-complete.png)
 
-[solver.js](public/solver.js) enumerates feasible orders for four receivers. Each order induces integer maximum flow from three crops through accepting pantries into shared capacities. The objective is maximum crates placed, then earliest finish. Nearest first picks the closest feasible stop that improves placements. Both approaches reallocate crates with the same solver. One preloaded van, equal crate volumes, no return leg, four minutes per drop, all receivers already open.
+## Use your own run
 
-[The manifest](public/agent-manifest.json) points to a [resolved Neuro SAN graph](public/cratewise.network.json). [Site actions](public/site-actions.js) expose three reads and one confirmed delay change. A [read-only bridge](public/bridge/bridge-actions.js) serves only the public fixture to other origins. No private context fields are allowed. The site initiates no external partner calls.
+Choose **New run** to start blank, duplicate the sample or import a CSV or JSON template downloaded there. The review form accepts one pickup, one to six crops, up to six receiving sites, opening and closing times, unloading durations, location names and coordinates, and up to 500 equal-size crates. Times are local on the selected day. All coordinates are supplied explicitly. No GPS or address lookup occurs.
 
-[The local policy](public/audit.js) loads that graph into a fresh organizer Engine. The dispatcher delegates to route and capacity analysts. Their actual tool results determine later calls. One test removes each receiver independently and reoptimizes. Another finds the last departure preserving placement count by binary search, valid because only closing deadlines constrain these shifts. These are deterministic policies. A separate standard runtime supports optional visitor-configured model chat.
+The drive matrix uses whole minutes in pickup-then-receiver order. Rows are origins. Columns are destinations. Directional times may differ. Missing matrices use straight-line distance multiplied by 1.35 at an assumed 25 km/h. Confirm barriers, actual times and receiving rules separately. The map connects stops in order and does not provide turn-by-turn navigation.
 
-## Verification
+- **Pair devices** starts a separate live run from an unissued plan. Each leg requires dispatcher approval. The driver can report all, some or none of the planned quantities. Each accepted report consumes that visit, subtracts only the accepted crates and recalculates from that location and time. A pantry can update its current capacity. The dispatcher remains responsible for confirmation and unexpected changes.
+- **Send to driver** issues a standalone HTML file. Transfer it privately and open it in a browser that supports local HTML. No network access is allowed inside the file. The driver confirms pickup, records each visit and downloads a JSON report. **Import report** previews a partial or complete report. Approval retires the issued file and replans from the last stop. A downloaded file cannot receive revocations. Contact the driver separately before replacing it.
+- **Save run** stores a plan on this device. Issuing and pairing also persist records. **Saved runs** reopens or deletes them. **Export** downloads a current input template or the full record. Reports are self-reported. Validation checks order, quantities, completion times within a run, active file ID and revision. It does not verify physical delivery or a person's identity.
+
+[Phone](evidence/driver-phone.png) · [Report review](evidence/receipt-review.png) · [Replanned remainder](evidence/replan.png)
+
+### Optional private network
+
+Only on a trusted private network, stop the running server and restart with `node server.js --lan`. With multiple interfaces use `node server.js --lan <private-IPv4-address>` and specify an address assigned to this computer. Keep dispatch on loopback. Choose **Pair phones** and select the volunteer or an individual pantry to reveal its link and QR. Rotating a link invalidates its previous token. The volunteer can see the van load, current origin and assigned destination. A pantry gets only its own status and incoming count. Keep the browser and server running.
+
+**Local HTTP is unencrypted.** Anyone holding the link can act in that role. Avoid shared Wi-Fi, public exposure and sensitive information. Links expire after 90 minutes. Server state is in memory. Closing the server kills coordination. Browser storage and exported files are unencrypted. If a connection breaks, confirm status independently before acting. Never interact with the app while driving. This pilot lacks production identity, transport security, food safety checks and verified navigation. No physical phone or network deployment has been tested.
+
+## Implementation
+
+- [Solver](public/solver.js) enumerates feasible stop orders, waits for opening and computes integral maximum flow from crops to accepting sites with shared capacities. It maximizes placed crates then picks earliest finish. Nearest first uses the same allocator. A route ends at the last drop.
+- [Manifest](public/agent-manifest.json) and [graph](public/cratewise.network.json) run on the [organizer browser engine](https://github.com/cognizant-ai-labs/agentic-web/tree/59efd7299d35fc4b49153d3c8436178a2c523254). The [local policy](public/audit.js) delegates closure and latest-start tests. [Site actions](public/site-actions.js) anonymize custom location and crop names. The separate read-only peer bridge always uses a fixed practice case. Optional agent chat sends messages and operational constraints to a user-selected model provider. Keys can be stored in the browser and charges may apply. Do not enter private information. The live routing service runs the solver directly.
+- [Coordinator](public/hub.js) scopes random role tokens, enforces revision checks and keeps only volatile active sessions. Live and offline paths share [receipt validation](public/receipt.js). An offline file can save progress if the browser permits local-file storage. Voice playback is offered only for reported local voices. English and Spanish phone controls retain user-supplied labels.
+- [Seattle context](research/basemap.py) clips 2024 [Census TIGER/Line](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2024.html) roads and water for King County. Rebuild with Python, pyshp and shapely. Outside this area the map shows a local coordinate plot. Practice points come from the [Seattle directory](https://data.seattle.gov/Community-and-Culture/Emergency-Food-and-Meals-Seattle-and-King-County/kkzf-ntnu). Names and operational facts are fictional.
+
+## Verify
 
 ```sh
 npm test
 node tests/evaluate.js --initial
 npm run benchmark
 node research/replay.mjs
-# With npm start running, Python Playwright and Chromium installed
+# With the server running, Python Playwright and Chromium installed
 python tests/browser.py
+python tests/roundtrip.py
+python tests/live.py
 ```
 
-Six Node tests passed, including an independent exhaustive oracle on 96 small instances. Chromium checks cover 320–1440 CSS pixels, keyboard map use, route changes, export, print visibility, empty routes, local agents, and a second origin reading the sample and being refused a write. [Desktop](evidence/desk-1440.png) · [Mobile](evidence/desk-390.png) · [Agent activity](evidence/agent-audit.png)
+The local host and static fallback passed the [organizer scripted check](evidence/organizer.txt). No real model call was tested. Use the [organizer checker](https://github.com/cognizant-ai-labs/agentic-web/tree/59efd7299d35fc4b49153d3c8436178a2c523254/conformance) in .reference and run `node .reference/conformance/check_site.mjs http://127.0.0.1:4311/ --local-site --scripted-only`. For static testing use `node server.js --pages` and `python tests/pages.py` plus `python tests/browser.py --pages` on the [local subdirectory preview](http://127.0.0.1:14311/cratewise/). Static hosting supports [the three-role exercise](evidence/on-device.png), offline files, the planner and agents. Paired sessions require the Node server.
 
-[Organizer checker report](evidence/organizer.txt) passed locally with a scripted model. Live provider behavior and public hosting remain unverified. With Chrome installed and [the pinned organizer repository](https://github.com/cognizant-ai-labs/agentic-web/tree/59efd7299d35fc4b49153d3c8436178a2c523254) in .reference, reproduce with this command.
-
-```sh
-node .reference/conformance/check_site.mjs http://127.0.0.1:4311/ --local-site --scripted-only
-```
-
-## Subdirectory check
-
-Run `node server.js --pages` for a strict local preview at [the GitHub Pages path](http://127.0.0.1:14311/cratewise/), then `python tests/browser.py --pages` in another shell. This preview serves nothing at the host root. The browser suite checks for requests escaping the project prefix and exercises the bridge from a second origin. Both the suite and the [organizer scripted check](evidence/organizer-pages.txt) passed locally. Keep .nojekyll and .well-known/ in the published artifact. Recheck the actual host's MIME types, CORS and framing because the local server cannot verify those.
-
-## Release
-
-Only public/ belongs on a static HTTPS host. Preserve .well-known/, CORS headers, JS and MJS MIME types, and framing for the action bridge. The _headers file is for compatible hosts. Recheck the eventual public URL. The public demo is separate from event registration and submission.
-
-Proposed release license is [Apache 2.0](LICENSE). The organizer runtime and bridge page retain Apache terms. [Fonts](public/fonts/) include SIL Open Font License texts. See [opening-date profile 0.2](https://github.com/cognizant-ai-labs/agentic-web/blob/fd872b9221aeb8ff762b75a5badbf84b23c133cc/docs/worldwide_agentic_web_mvp_spec.md) and [current profile 0.3](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md).
+The organizer engine and action bridge retain Apache 2.0 notices. Fonts include SIL Open Font License texts. The QR encoder is the MIT-licensed qrcode package. See [LICENSE](LICENSE) and review licensing before any release.

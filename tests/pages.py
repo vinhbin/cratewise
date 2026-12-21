@@ -1,0 +1,50 @@
+"""Run against a static prefix with no API or Node injection."""
+from playwright.sync_api import sync_playwright,expect
+from urllib.parse import urlparse
+from pathlib import Path
+import sys
+url=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:14311/cratewise/'
+with sync_playwright() as p:
+    browser=p.chromium.launch()
+    errors=[]
+    page=browser.new_page(viewport={'width':1440,'height':1040})
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.on('request', lambda r: errors.append(r.url) if r.url.startswith('http') and (not r.url.startswith(url) or '/api/' in r.url or r.method!='GET') else None)
+    page.on('response',lambda r:errors.append(str(r.status)+r.url) if r.status>=400 else None)
+    page.set_default_timeout(5000)
+    page.goto(url,wait_until='networkidle')
+    assert not page.locator('meta[name=coordination]').count()
+    page.click('#practice')
+    pantry=page.frame_locator('#pantryPreview')
+    driver=page.frame_locator('#driverPreview')
+    expect(page.locator('#links')).not_to_be_visible()
+    expect(page.locator('#mode')).to_contain_text('On-device')
+    pantry.locator('#closed').click()
+    expect(driver.locator('#reason')).to_have_value('Closed')
+    driver.locator('#report').click()
+    expect(page.locator('#approve')).to_contain_text('Send 8')
+    page.reload(wait_until='networkidle')
+    expect(page.locator('#approve')).to_contain_text('Eastside')
+    page.screenshot(path='evidence/on-device.png')
+    page.click('#approve')
+    driver.locator('#departForm button').click()
+    driver.locator('[data-crop]').fill('6')
+    driver.locator('#reason').select_option('No room')
+    driver.locator('#report').click()
+    expect(page.locator('#approve')).to_contain_text('Send 2')
+    page.set_viewport_size({'width':390,'height':900})
+    page.click('[data-role=dispatch]')
+    page.click('#approve')
+    driver.locator('#departForm button').click()
+    driver.locator('#report').click()
+    expect(page.locator('.tally strong')).to_have_text('8 / 8')
+    page.click('#leave')
+    page.click('#endLive')
+    expect(page.locator('#timeline')).to_contain_text('8 delivered')
+    page.click('#history')
+    expect(page.locator('#contents')).to_contain_text('Partial')
+    expect(page.locator('#contents')).to_contain_text('Refused')
+    expect(page.locator('#contents')).to_contain_text('Delivered')
+    assert not errors,errors
+    browser.close()
+    print('PASS static exercise, no API calls, refusal, reload, partial acceptance, two reassignments, mobile completion and ledger')

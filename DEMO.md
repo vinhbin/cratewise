@@ -1,15 +1,15 @@
-﻿# Browser demonstration · target 105 seconds
+﻿# Human browser walkthrough · target 105 seconds
 
-Record the actual browser and explain the following in your own words and voice. Avoid generated narration, unrelated branding, private account details and music. Start from Reset and choose Nearest first.
+Use a clean browser profile with the [practice rescue](https://vinhbin.github.io/cratewise/) in one tab or the local Node server for separate phone clients. Explain each step in your own words and voice. Use fictional data throughout. Hide private tabs and pairing links. Record only after personal review.
 
-| Seconds | Browser action | Point to explain |
+| Seconds | Action | Explain |
 | --- | --- | --- |
-| 0–15 | Show the eight remaining blueberry crates. | The nearby pantry seems convenient. The only kitchen accepting berries closes at 3:17. |
-| 15–30 | Switch to Best coverage. Open Compare and close it. | Hilltop finishes at 3:14. The plan places 30 instead of 22 crates for 13 extra minutes of driving. Both routes use the same allocation logic. |
-| 30–48 | Use Latest start and expand Agent activity. | A route analyst narrows the departure window. At 3:03 all 30 still fit. One minute later eight lose their receiver. |
-| 48–69 | Close, choose Test closures, expand Agent activity and apply Hilltop. | The browser runs the public graph with a rule-based policy. A capacity analyst removes each pantry separately and recalculates. Applying the closure changes this tab only. |
-| 69–83 | Review Driver sheet, then close it. | The driver sees the split and unassigned produce. No real delivery occurs. |
-| 83–96 | Open the Seattle replay link. | With 39 actual locations and simulated conditions, the planner placed more crates in 237 of 390 shifts at the middle speed. Show the driving cost too. |
-| 96–105 | Return and open Agent graph. | Other sites can query the public example through the read-only bridge. Tab edits stay separate. |
+| 0–12 | Show the blueberry van and choose Start a practice rescue. | A pantry loses storage while eight crates are on their way. The example is fictional. Seattle Food Lifeline described storage-related refusals in 2021. |
+| 12–27 | The pantry selects We’re closed. | The pantry can update its own capacity. The dispatcher waits for the volunteer to confirm what happened once parked. |
+| 27–40 | On the volunteer panel, confirm zero accepted, Closed and the time. Select Report from this stop. | The last reported stop becomes the van’s origin. All eight crates stay aboard. |
+| 40–60 | Approve Eastside. Confirm departure. Report six accepted with No room. | A plan is a proposal. Only what a volunteer records comes off the van. |
+| 60–77 | Approve the last two crates for River House, confirm departure and record full receipt. | The three clients share a run. Show the eight delivered and the actual sequence of events. |
+| 77–92 | End session. Open View record. | Ending revokes the links. The browser retains the record. The standalone driver file uses the same quantity checks offline. |
+| 92–105 | Load the sample in Saved runs. Test closures and expand Agent activity. | The public graph runs on the browser engine with a local policy. The independent planning test simulates losing one receiver at a time. |
 
-Do not demonstrate an untested live provider. Recheck the figures before recording. Publish a public YouTube video only after personal review.
+Avoid showing an untested provider, third-party trademarks, generated narration or real dispatch data. Rights review, registration, human video upload and submission require separate decisions.

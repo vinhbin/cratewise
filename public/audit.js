@@ -52,11 +52,11 @@ export async function audit(goal = 'closures') {
       if (names.includes('website_compare_routes')) {
         if (!results.length) return invoke(call('website_compare_routes'))
         if (goal !== 'delay') return done(results[0])
-        // All receivers are open at release time. With only closing deadlines,
+        // Waiting is allowed at each opening, so
         // the number of crates placeable cannot increase when departing later.
         const target = results[0].optimal.placed
         let low = results[0].delay,
-          high = 61
+          high = results[0].limit + 1
         const initial = low
         const trials = results.map((r, i) => {
           if (i > 0) {

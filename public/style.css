@@ -740,7 +740,9 @@ label {
     font-size: 17px;
   }
   #city .marker rect {
-    transform: scaleX(1.15);
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scaleX(1.12);
   }
   #cargo {
     display: grid;
@@ -839,5 +841,354 @@ label {
 @media (max-width: 380px) {
   .analysis {
     grid-template-columns: 100%;
+  }
+}
+[hidden] {
+  display: none !important;
+}
+h1 {
+  font-size: clamp(32px, 4vw, 49px);
+  overflow-wrap: anywhere;
+}
+.intro {
+  margin: 24px 0 20px;
+}
+#insight {
+  display: flex;
+  align-items: center;
+  color: #ecf7ee;
+  background: #174c3d;
+  margin: 0;
+  padding: 15px 24px;
+  gap: clamp(30px, 5vw, 90px);
+  border-radius: 16px;
+}
+#insight strong,
+#insight b {
+  font-size: 23px;
+  color: white;
+  font-family: Bric, sans-serif;
+  letter-spacing: -0.04em;
+}
+#insight > div:first-child strong {
+  color: #ffe099;
+}
+#insight span {
+  font-size: 13px;
+  display: block;
+  color: #d7e7de;
+}
+#insight .bare {
+  color: white;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin: 19px auto;
+  font-size: 13px;
+  font-weight: 650;
+  color: #64776d;
+}
+.progress span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.progress span + span:before {
+  content: '';
+  width: 38px;
+  height: 1px;
+  background: #d2ded3;
+  margin-right: 14px;
+}
+.progress .done,
+.progress .now {
+  color: var(--green);
+  font-weight: 800;
+}
+.progress .ico {
+  width: 17px;
+}
+.handoff {
+  display: flex;
+  justify-content: space-between;
+  background: #f8efd6;
+  border: 1px solid #e6dcc3;
+  color: #57461a;
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin: 0 0 18px;
+  align-items: center;
+  gap: 12px;
+}
+.handoff p {
+  font-size: 14px;
+  margin-top: 3px;
+}
+.handoff button {
+  flex: none;
+}
+#actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 20px 0 35px;
+}
+#actions > p {
+  font-size: 14px;
+  color: var(--muted);
+  text-align: right;
+}
+#actions .action,
+.right .action {
+  padding: 9px 14px;
+  font-size: 14px;
+}
+#cargo .crop {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.stop {
+  width: 100%;
+  text-align: left;
+}
+.stop:hover strong {
+  text-decoration: underline;
+}
+.stop b {
+  flex: none;
+}
+.stop > .dot {
+  display: grid;
+}
+.stop .load {
+  display: block;
+}
+#pickup {
+  flex-wrap: wrap;
+}
+#order,
+.run,
+.intro,
+.descriptor,
+.handoff,
+dialog {
+  overflow-wrap: anywhere;
+}
+#order .noStops {
+  margin: 14px 0;
+}
+#order .entry {
+  padding: 8px 0;
+}
+.entry p {
+  margin: 4px 0;
+}
+#contents .buttons {
+  flex-wrap: wrap;
+}
+#contents input[type='file'] {
+  width: 100%;
+  background: var(--paper);
+  padding: 16px;
+  border: 1px dashed #adbeac;
+  border-radius: 12px;
+}
+dialog.wide {
+  width: min(700px, 95vw);
+}
+#editform input,
+#adjust input {
+  width: 100%;
+  padding: 10px;
+  display: block;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  margin: 6px 0;
+}
+#editform input[type='checkbox'] {
+  display: inline;
+  width: auto;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+#editform .line {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+#editform .fields.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#editform .fields {
+  margin-top: 6px;
+}
+#editform label {
+  min-width: 0;
+  display: block;
+}
+#editform .sticky {
+  border-top: 1px solid var(--edge);
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  justify-content: space-between;
+}
+#editform .sticky button {
+  flex: none;
+  margin-left: auto;
+}
+#editform #error {
+  font-size: 14px;
+}
+#editform table {
+  width: 100%;
+  font-size: 14px;
+}
+#editform table input {
+  width: 72px;
+}
+#editform .scroll {
+  overflow-x: auto;
+}
+#adjust label {
+  display: block;
+  margin: 12px 0;
+}
+#adjust .action {
+  margin-top: 15px;
+}
+#contents summary {
+  font-weight: 650;
+}
+#contents .entry h3 {
+  margin-bottom: 4px;
+}
+#contents input[type='file']::file-selector-button {
+  padding: 9px 10px;
+  background: #fff;
+  color: var(--green);
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  font-weight: 700;
+}
+@media (max-width: 900px) {
+  #insight {
+    gap: 16px;
+  }
+  #insight strong,
+  #insight b {
+    font-size: 18px;
+  }
+  #insight span {
+    font-size: 12px;
+  }
+  .progress {
+    gap: 9px;
+  }
+  .progress span + span:before {
+    width: 20px;
+    margin-right: 4px;
+  }
+  .right {
+    gap: 12px;
+  }
+}
+@media (max-width: 640px) {
+  .bar .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 0;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .right {
+    gap: 9px;
+  }
+  .right .action {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  nav {
+    display: none;
+  }
+  .bar .wrap {
+    padding: 10px 0;
+  }
+  .intro {
+    margin-top: 18px;
+  }
+  #insight {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 14px;
+    gap: 12px;
+  }
+  #insight strong,
+  #insight b {
+    font-size: 17px;
+  }
+  #insight .bare,
+  #insight > div:nth-child(3) {
+    display: none;
+  }
+  #insight span {
+    font-size: 11px;
+  }
+  .progress {
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 11px;
+    margin: 12px 0;
+  }
+  .progress span + span:before {
+    display: none;
+  }
+  .handoff,
+  #actions {
+    display: block;
+  }
+  .handoff .action {
+    margin-top: 12px;
+  }
+  #actions > p {
+    text-align: left;
+    margin-top: 12px;
+  }
+  #cargo {
+    grid-template-columns: 1fr 1fr;
+  }
+  #editform .sticky {
+    display: block;
+  }
+  #editform .fields:not(.two) {
+    grid-template-columns: 1fr 1fr;
+  }
+  #editform .fields:not(.two) > label:first-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 375px) {
+  .brand img {
+    display: none;
+  }
+  .right .action,
+  .right .bare {
+    font-size: 11px;
+  }
+  .progress {
+    font-size: 10px;
+  }
+  .progress span {
+    gap: 3px;
+  }
+  .stop strong {
+    font-size: 14px;
   }
 }

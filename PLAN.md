@@ -1,4 +1,4 @@
-﻿# Cratewise • competition plan
+# Cratewise • competition plan
 
 A volunteer has one van full of mixed market produce. The closest pantry can take everything in one category, but a less flexible pantry is about to close. Which drop comes first, and which crates stay on the van?
 
@@ -42,3 +42,19 @@ The planner, closure audit, latest-start search, bridge, print preview, local do
 ## Remaining validation
 
 A dispatcher pilot needs representative routes and receiving constraints, a travel-time reliability measure and an explicit acceptable driving budget. The current model has no driver shift limit beyond site deadlines and optimizes crates first. A cold chain, food eligibility rules, cancellation acknowledgments and real-world confirmations remain outside the simulation. Keep public launch and entrant attestations pending human review.
+## Version 2 field workflow, December 21, 2026
+
+The [practice rescue](https://vinhbin.github.io/cratewise/) runs in one tab. Independent phones require a local server. This section supersedes the original interface and scope above. [Seattle reporting from 2021](https://www.fox13seattle.com/news/food-lifeline-gets-upgrade-to-help-feed-more-families-in-need) documents Food Lifeline having declined food because there was no storage space. It does not establish that the same conditions exist today. The cooler problem and available alternatives are simulated.
+
+The operational question is how to account for the same load through a refusal and a partial acceptance. In the test, an already-moving van has eight crates. A receiving site closes. An assigned leg stays fixed until the volunteer reports at that location. The dispatcher approves a new destination, which takes six. The next takes two. The browser record must show eight delivered and zero remaining after reload. No phone GPS is collected.
+
+| Evidence | What it verifies |
+| --- | --- |
+| tests/pages.py | Three on-device roles, reload, mobile completion and no API calls under a static prefix |
+| tests/live.py | Three browser contexts, actual role links, capacity change during a trip, refusal, partial acceptance, two reassignments, closure, reload, expired link |
+| tests/roundtrip.py | Real HTML downloads in offline mobile-sized Chromium, CSV/JSON input, edits, placement correction, two returned files, invalid amount and duplicate rejection, closed record |
+| tests/live.test.js | Directional drives, opening-time wait, role projection, wrong-role refusal, stale actions, token rotation and expiry |
+| tests/browser.py | Six widths, keyboard map, local graph, blocked empty plans, actual two-origin read-only bridge |
+| evidence/organizer.txt and organizer-pages.txt | Scripted Chrome checks at root and static prefix, without real provider calls |
+
+The local server holds live coordination in memory for 90 minutes. Only the explicit LAN option can expose field clients on a selected private IPv4 interface. No LAN access was enabled in testing. Browser automation does not establish physical phone compatibility, real driver behavior, voice quality or live service reliability. Operational use and submission remain out of scope.

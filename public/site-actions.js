@@ -1,25 +1,33 @@
-import { products, places, clock, solve, total, travel, unload } from './solver.js'
-import { read, replace } from './state.js'
-function summary(p) {
-  return {
+﻿import { products, places, solve, total, clock, travel, unload } from './solver.js'
+import { read, replace, status } from './state.js'
+// Always redact custom names, addresses, coordinates and history before a
+// model sees a tool result. The UI resolves IDs against its own local copy.
+function view(d, peer) {
+  const anonymous = !peer && !status().demo
+  const crops = anonymous ? d.supply.map((_, i) => 'Crop ' + (i + 1)) : (d.names ?? products)
+  const site = (id) =>
+    anonymous ? (id ? 'Site ' + id : 'Origin') : (d.locations?.[id]?.name ?? places[id])
+  const time = (n) => clock(n, d.start)
+  const summary = (p) => ({
     placed: p.placed,
-    remaining: Object.fromEntries(products.map((x, i) => [x, p.leftover[i]])),
+    remaining: Object.fromEntries(crops.map((x, i) => [x, p.leftover[i]])),
     driveMinutes: p.drive,
-    finish: clock(p.finish),
-    stops: p.drops.map((d) => ({
-      id: d.id,
-      site: places[d.id],
-      arrival: clock(d.arrive),
-      finish: clock(d.finish),
-      crates: d.load,
+    finish: time(p.finish),
+    stops: p.drops.map((v) => ({
+      id: v.id,
+      site: site(v.id),
+      arrival: time(v.arrive),
+      finish: time(v.finish),
+      crates: v.load,
     })),
-  }
+  })
+  return { crops, site, time, summary }
 }
 const delay = {
   type: 'integer',
   minimum: 0,
-  maximum: 60,
-  description: 'Absolute departure delay in minutes after 3 PM.',
+  maximum: 1439,
+  description: 'Absolute delay in minutes after the release time for this run.',
 }
 export function register(actions, get, peer = false) {
   function add(name, description, properties, required, execute, effect = 'read') {
@@ -34,83 +42,105 @@ export function register(actions, get, peer = false) {
   }
   add(
     'inspect_shift',
-    'Read the synthetic van load in crop order, IDs, receivers, capacities, closing times and driving minutes.',
+    'Read anonymous load, window, service, capacity and driving constraints.',
     {},
     [],
     () => {
-      const d = get()
+      const d = get(),
+        v = view(d, peer)
       return {
         ok: true,
-        scope: peer ? 'public sample' : 'current tab',
-        products,
+        scope: peer ? 'public example' : 'local run',
+        products: v.crops,
         crates: d.supply,
         total: total(d.supply),
-        pickup: places[0],
+        pickup: v.site(0),
         delay: d.delay,
-        departure: clock(d.delay),
-        unloadMinutes: unload,
-        travel,
+        release: v.time(0),
+        departure: v.time(d.delay),
+        travel: d.matrix ?? travel,
         sites: d.sites.map((s, i) => ({
           id: i + 1,
-          site: places[i + 1],
+          site: v.site(i + 1),
           capacity: s.capacity,
-          closes: clock(s.close),
-          accepts: products.filter((_, k) => s.accepts[k]),
+          opens: v.time(s.open ?? 0),
+          closes: v.time(s.close),
+          service: s.service ?? unload,
+          accepts: v.crops.filter((_, k) => s.accepts[k]),
         })),
       }
     },
   )
   add(
     'compare_routes',
-    'Compute exact and nearest-first plans. Optional delay replaces the current one for this calculation only.',
+    'Compute exact and nearest-first plans with an optional hypothetical offset after release.',
     { delay },
     [],
     (args) => {
-      const d = get()
-      if (args.delay !== undefined) d.delay = args.delay
+      const d = get(),
+        v = view(d, peer)
+      const limit = d.matrix ? 1439 - d.start : 60
+      if (args.delay !== undefined) {
+        if (args.delay > limit || (!peer && status().history.length && args.delay < d.delay))
+          return { ok: false, reason: 'Departure is outside this run.' }
+        d.delay = args.delay
+      }
       const { best, nearest, checked } = solve(d)
       return {
         ok: true,
-        products,
+        products: v.crops,
         delay: d.delay,
-        departure: clock(d.delay),
-        optimal: summary(best),
-        nearest: summary(nearest),
+        limit,
+        departure: v.time(d.delay),
+        optimal: v.summary(best),
+        nearest: v.summary(nearest),
         checked,
       }
     },
   )
   add(
     'test_closure',
-    'Calculate the new route and lost placement count if one pantry cannot receive anything.',
-    { id: { type: 'integer', minimum: 1, maximum: 4 } },
+    'Test losing one receiver identified by inspect_shift.',
+    { id: { type: 'integer', minimum: 1, maximum: 6 } },
     ['id'],
     ({ id }) => {
-      const d = get()
+      const d = get(),
+        v = view(d, peer)
+      if (!d.sites[id - 1]) return { ok: false, reason: 'This receiver is not active.' }
       const before = solve(d).best
       d.sites[id - 1].capacity = 0
       const after = solve(d).best
       return {
         ok: true,
         id,
-        site: places[id],
+        site: v.site(id),
         lost: before.placed - after.placed,
-        products,
-        alternative: summary(after),
+        products: v.crops,
+        alternative: v.summary(after),
       }
     },
   )
   if (!peer)
     add(
       'set_delay',
-      'Change departure offset and replan this tab only. No contacts or reservations.',
+      'Replan at this offset. Active driver files and closed runs are locked.',
       { delay },
       ['delay'],
       ({ delay }) => {
-        const d = read()
+        const d = read(),
+          v = view(d, false)
         d.delay = delay
-        replace(d)
-        return { ok: true, departure: clock(delay), optimal: summary(solve(d).best), products }
+        try {
+          replace(d)
+        } catch {
+          return { ok: false, reason: 'Run is locked or departure is invalid. Review locally.' }
+        }
+        return {
+          ok: true,
+          departure: v.time(delay),
+          optimal: v.summary(solve(d).best),
+          products: v.crops,
+        }
       },
       'irreversible',
     )

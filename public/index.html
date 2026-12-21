@@ -7,6 +7,7 @@
     <title>Cratewise • Food rescue dispatch</title>
     <link rel="icon" href="./mark.svg" />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./relay.css" />
     <link rel="agent-manifest" href="./agent-manifest.json" />
   </head>
   <body>
@@ -19,23 +20,91 @@
           <a href="#dispatch" aria-current="page">Dispatch</a><a href="#assistant">Agent desk</a>
         </nav>
         <div class="right">
-          <span class="tag">Sample shift</span
-          ><button class="bare" id="reset" data-icon="reset">Reset</button>
+          <button class="bare" id="library">Saved runs</button>
+          <button class="action primary" id="new">+ New run</button>
         </div>
       </div>
     </header>
     <main class="wrap" id="dispatch">
+      <section id="scenario" hidden>
+        <div>
+          <div class="kicker">Volunteer dispatch · Live practice</div>
+          <h2>The pantry just closed.<br />Where can eight crates go?</h2>
+          <p>
+            Report a closure, reroute the van and confirm who received the blueberries. Try all three
+            roles on this computer.
+          </p>
+          <button class="action primary" id="practice">Start a practice rescue →</button
+          ><small
+            >In 2021,
+            <a
+              href="https://www.fox13seattle.com/news/food-lifeline-gets-upgrade-to-help-feed-more-families-in-need"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Seattle Food Lifeline reported turning away donations</a
+            >
+            for lack of space. This scenario is fictional.</small
+          >
+        </div>
+        <div class="scene" aria-hidden="true">
+          <svg viewBox="0 0 400 232">
+            <defs>
+              <pattern id="berries" width="23" height="20" patternUnits="userSpaceOnUse">
+                <circle cx="11" cy="10" r="10" fill="#415893" />
+                <path d="M8 3L13 6 16 4 15 8 17 11 11 10 8 12 8 7 6 7Z" fill="#93a9d1" />
+              </pattern>
+              <g id="bin">
+                <path d="M0 8Q4-12 18-7Q29-21 42-8Q60-20 80-5Q96-14 108 6V21H0" fill="url(#berries)" />
+                <rect y="6" width="108" height="34" rx="4" fill="#f4ad37" />
+                <path d="M8 19H100M8 28H100" stroke="#cf7d25" stroke-width="4" />
+                <rect x="37" y="10" width="34" height="7" rx="3" fill="#81562b" />
+              </g>
+            </defs>
+            <path d="M0 189Q212 124 400 171V232H0Z" fill="#bedbbd" />
+            <circle cx="297" cy="78" r="65" fill="#f9df84" />
+            <path
+              d="M259 101H321Q331 101 338 113L367 150V188H259Z"
+              fill="#fbfcf2"
+              stroke="#214d3f"
+              stroke-width="4"
+            />
+            <path d="M282 113H318L340 145H282Z" fill="#8ac5c4" />
+            <rect x="280" y="154" width="14" height="4" rx="2" fill="#214d3f" />
+            <path d="M19 184V77H257V184" fill="#174d3c" />
+            <use href="#bin" x="23" y="141" />
+            <use href="#bin" x="139" y="141" />
+            <use href="#bin" x="23" y="100" />
+            <use href="#bin" x="139" y="100" />
+            <use href="#bin" x="23" y="59" />
+            <use href="#bin" x="139" y="59" />
+            <use href="#bin" x="23" y="18" />
+            <use href="#bin" x="139" y="18" />
+            <rect x="10" y="178" width="367" height="16" rx="6" fill="#174d3c" />
+            <g fill="#224437">
+              <circle cx="76" cy="194" r="27" />
+              <circle cx="313" cy="194" r="27" />
+            </g>
+            <g fill="#edf4dd">
+              <circle cx="76" cy="194" r="12" />
+              <circle cx="313" cy="194" r="12" />
+            </g>
+          </svg>
+        </div>
+      </section>
       <section class="intro">
         <div>
-          <div class="kicker">Food rescue dispatch</div>
-          <h1>Afternoon pickup</h1>
+          <div class="kicker" id="stage"></div>
+          <h1></h1>
           <p class="descriptor" id="pickup"></p>
         </div>
         <div class="buttons">
-          <button class="action" id="edit" data-icon="sliders">Edit shift</button
+          <button class="action" id="pair" hidden>Pair devices</button
+          ><button class="action" id="edit" data-icon="sliders">Edit run</button
           ><button class="action primary" id="sheet" data-icon="sheet">Driver sheet</button>
         </div>
       </section>
+      <div id="insight"></div>
+      <div id="timeline"></div>
       <div class="board">
         <section class="mapbox">
           <div class="maphead">
@@ -56,7 +125,7 @@
           </div>
         </section>
       </div>
-      <div id="insight"></div>
+      <div id="actions"></div>
       <p id="replay">
         <a href="./replay.html">See how route order affected the Seattle location replay</a>
       </p>
@@ -64,8 +133,9 @@
         <div class="kicker">Open agentic web</div>
         <h2 id="agenttitle">Agent desk</h2>
         <p>
-          Ask about a late start or have the agents adjust your departure. Chat sends messages and shift
-          details to your chosen model provider. A key is required and provider charges may apply.
+          Optional chat shares messages, quantities, travel minutes and time windows with the provider
+          you choose. Site actions hide custom names, addresses and coordinates. Keep sensitive details
+          out of chat. A key is required and charges may apply.
         </p>
         <p>
           <button class="bare" id="local" data-icon="network">Run a free local closure test</button>
@@ -79,10 +149,41 @@
         </div>
       </section>
       <footer>
-        Planning exercise only. Fictional locations, estimated drives and four minutes per drop. Verify
-        all receiving arrangements separately.
+        Confirm travel times, receiving arrangements and food handling independently. Maps use local
+        data. Driver files and saved runs are private to whoever can access them.
       </footer>
     </main>
+    <section id="relay" hidden>
+      <header class="relaybar">
+        <div><img src="./mark.svg" width="38" alt="" /><b>Cratewise</b><span id="mode"></span></div>
+        <div>
+          <button id="links" class="action">Pair phones</button
+          ><button id="leave" class="action">End session</button>
+        </div>
+      </header>
+      <div class="relaywrap">
+        <div id="relayTitle"></div>
+        <div class="switchRole">
+          <button data-role="pantry">Pantry</button><button data-role="dispatch">Dispatch</button
+          ><button data-role="driver">Volunteer</button>
+        </div>
+        <p id="fault" role="alert"></p>
+        <div id="workshop" data-tab="dispatch">
+          <div class="frame" id="pantryPane">
+            <div class="framehead">
+              <select aria-label="Preview a receiving pantry" id="pantrySelect"></select>
+            </div>
+            <iframe id="pantryPreview" title="Pantry preview"></iframe>
+          </div>
+          <div id="decision"></div>
+          <div class="frame" id="driverPane">
+            <div class="framehead">Volunteer phone</div>
+            <iframe id="driverPreview" title="Volunteer preview"></iframe>
+          </div>
+        </div>
+        <div id="events"></div>
+      </div>
+    </section>
     <dialog id="panel" aria-labelledby="modal-title">
       <div class="modalhead">
         <h2 id="modal-title"></h2>
