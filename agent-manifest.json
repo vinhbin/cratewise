@@ -1,0 +1,79 @@
+{
+  "brand": "Cratewise",
+  "networks": [
+    {
+      "name": "cratewise",
+      "front_man": "dispatcher",
+      "hocon": "./cratewise.network.json",
+      "description": "Plan one market surplus run, compare nearest-first, and test delays or receiving changes before preparing a driver sheet.",
+      "tags": [
+        "food-rescue",
+        "dispatch"
+      ],
+      "sample_queries": [
+        "How many more crates can we place than nearest-first? What is the extra driving time?",
+        "What if the van leaves ten minutes late?",
+        "Which pantry closure would displace the most crates?",
+        "Set the departure delay to 12 minutes for this tab."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This site does not initiate peer calls."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "cratewise",
+    "front_man": "dispatcher",
+    "available": false,
+    "reason": "The website exposes a read-only action bridge instead."
+  },
+  "theme": {
+    "primary": "#29684e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "cratewise",
+        "front_man": "dispatcher",
+        "aliases": [
+          "cratewise",
+          "dispatcher"
+        ],
+        "url": "cratewise"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "inspect_shift",
+      "compare_routes",
+      "test_closure",
+      "set_delay"
+    ]
+  }
+}
