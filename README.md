@@ -1,5 +1,7 @@
 # Cratewise
 
+[Judge guide and evidence](https://vinhbin.github.io/cratewise/judge.html)
+
 **A pantry closes while eight crates of blueberries are on the way. Who can take them now?**
 
 Cratewise connects a volunteer, a receiving pantry and a dispatcher. The pantry changes its capacity. Once parked, the driver reports what actually came off the van. The dispatcher can send a new assignment and reconcile what remains.
