@@ -108,7 +108,7 @@ function draw() {
         ? 'Replanning'
         : 'Planning'
   $('#stage').textContent =
-    (record.demo ? 'Practice run' : 'Food rescue') + '  /  ' + d.date + '  /  ' + stage
+    (record.demo ? 'Sample route' : 'Food rescue') + '  /  ' + d.date + '  /  ' + stage
   $('h1').textContent = d.title
   $('#pickup').innerHTML =
     icon('pin') +
