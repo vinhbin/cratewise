@@ -1,43 +1,197 @@
-﻿#scenario {
+/* The rescue and pre-pickup planner are independent scenarios. */
+#scenario {
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  background: #e3efde;
-  border-radius: 24px;
-  padding: 30px 38px 0;
-  gap: 20px;
+  grid-template-columns: 1.19fr 1fr;
+  color: white;
+  background: #263fa8;
+  border-radius: 26px;
+  padding: clamp(30px, 4.5vw, 66px);
+  gap: 16px;
   align-items: center;
-  margin: 24px 0 32px;
+  margin: 28px 0 0;
   overflow: hidden;
+  min-height: clamp(505px, 66svh, 630px);
 }
-#scenario > div:first-child {
-  padding-bottom: 26px;
+#scenario .kicker {
+  color: #ffe286;
 }
 #scenario h2 {
-  font-size: clamp(30px, 3.6vw, 49px);
-  line-height: 1.04;
-  margin: 9px 0 12px;
+  font-size: clamp(31px, 4.25vw, 62px);
+  line-height: 1.03;
+  margin: 19px 0 20px;
+  text-wrap: balance;
+}
+#scenario h2 span {
+  color: #ffda73;
 }
 #scenario p {
-  font-size: 16px;
-  color: #3d5d50;
-  max-width: 510px;
-  margin-bottom: 17px;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.48;
+  color: #eef1ff;
+  max-width: 460px;
+  margin-bottom: 24px;
 }
 #scenario svg {
   width: 100%;
   display: block;
 }
 #scenario .scene {
-  align-self: end;
+  margin-right: -5%;
+  pointer-events: none;
+}
+#scenario .action {
+  display: inline-flex;
+  padding: 15px 22px;
+  min-height: 54px;
+  background: #ffcb50;
+  border: none;
+  color: #13234e;
+  font-weight: 800;
+  font-size: 16px;
+}
+#scenario .action:hover {
+  background: #ffe090;
+}
+#scenario .skip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin: 0 0 0 18px;
+  color: white;
+  font-weight: 650;
+  font-size: 14px;
 }
 #scenario small {
   display: block;
-  margin-top: 12px;
-  color: #52665c;
-  font-size: 12px;
+  max-width: 460px;
+  margin-top: 26px;
+  color: #dce3ff;
+  font-size: 13px;
 }
-#scenario:not([hidden]) + .intro h1 {
-  font-size: 34px;
+#scenario small a {
+  color: inherit;
+}
+#scenario :focus-visible {
+  outline-color: white;
+}
+.plannerBreak {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 48px 0 0;
+  padding: 24px 0;
+  border-top: 2px solid #bac6e9;
+  border-bottom: 1px solid var(--edge);
+  color: var(--muted);
+}
+.plannerBreak strong {
+  font:
+    800 26px Bric,
+    sans-serif;
+  letter-spacing: -0.8px;
+  color: var(--ink);
+}
+#scenario[hidden] + .plannerBreak {
+  display: none;
+}
+#scenario:not([hidden]) ~ .intro h1 {
+  font-size: 32px;
+}
+body
+  :is(
+    .action,
+    .bare,
+    .seg button,
+    .switchRole button,
+    .framehead select,
+    #departure input,
+    #targetRole,
+    #x
+  ) {
+  min-height: 46px;
+  min-width: 44px;
+  touch-action: manipulation;
+}
+#pantryPane .framehead {
+  padding: 4px 10px;
+}
+#pantrySelect {
+  font-size: 16px;
+  padding: 0 8px;
+}
+#driverPane .framehead,
+#decision .framehead {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+}
+@media (max-width: 1090px) {
+  #scenario .skip {
+    margin: 6px 0 0;
+    display: flex;
+    width: fit-content;
+  }
+  #scenario small {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 820px) {
+  #scenario {
+    grid-template-columns: 1.3fr 1fr;
+    padding: 28px;
+  }
+  #scenario h2 {
+    font-size: 34px;
+  }
+}
+@media (max-width: 680px) {
+  #scenario {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 20px 20px 24px;
+    border-radius: 19px;
+  }
+  #scenario .scene {
+    width: 82%;
+    margin: auto;
+    max-width: 295px;
+  }
+  #scenario h2 {
+    font-size: clamp(26px, 8.3vw, 42px);
+    margin: 12px -8px 14px 0;
+  }
+  #scenario p {
+    font-size: 16px;
+    margin-bottom: 18px;
+  }
+  #scenario .action {
+    width: 100%;
+    padding: 14px 8px;
+  }
+  #scenario .skip {
+    margin: 4px auto 0;
+  }
+  #scenario small {
+    margin-top: 9px;
+    font-size: 12px;
+  }
+  #scenario .kicker {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+  .plannerBreak {
+    display: block;
+    margin-top: 32px;
+    padding: 16px 0;
+    font-size: 14px;
+  }
+  .plannerBreak strong {
+    display: block;
+    margin-bottom: 6px;
+  }
 }
 .relaybar,
 .relaybar > div,
@@ -65,8 +219,8 @@
 }
 .relaybar #mode {
   font-size: 13px;
-  color: #536c5f;
-  background: #e7f0e4;
+  color: #314884;
+  background: #e2e9ff;
   border-radius: 15px;
   padding: 5px 12px;
 }
@@ -92,7 +246,7 @@
 }
 #relayTitle .tally {
   text-align: center;
-  background: #164737;
+  background: #1f3068;
   color: #fff9de;
   padding: 12px 24px;
   border-radius: 16px;
@@ -123,7 +277,7 @@
   flex-direction: column;
 }
 .framehead {
-  background: #164737;
+  background: #1f3068;
   padding: 12px 18px;
   color: white;
   font-size: 14px;
@@ -132,15 +286,15 @@
 }
 .framehead select {
   font: inherit;
-  background: #164737;
+  background: #1f3068;
   color: white;
   width: 100%;
   border: none;
   cursor: pointer;
 }
 #decision .framehead {
-  background: #e8efdf;
-  color: #1b503e;
+  background: #dee7ff;
+  color: #172b63;
 }
 #workshop iframe {
   border: 0;
@@ -254,8 +408,8 @@
   }
   .switchRole {
     display: flex;
-    gap: 3px;
-    background: #e2ebdf;
+    gap: 8px;
+    background: #e1e8ff;
     padding: 4px;
     border-radius: 12px;
     margin-bottom: 15px;
@@ -282,43 +436,17 @@
   .intro .buttons {
     flex-wrap: wrap;
   }
-  #scenario {
-    grid-template-columns: 1.4fr 1fr;
-    padding: 25px 25px 0;
-  }
 }
 @media (max-width: 680px) {
-  #scenario {
-    display: block;
-    padding: 20px 18px 0;
-    position: relative;
-    margin: 14px 0;
-  }
-  #scenario > div:first-child {
-    padding-bottom: 12px;
-  }
-  #scenario h2 {
-    font-size: 30px;
-  }
-  #scenario p {
-    font-size: 14px;
-  }
-  #scenario .scene {
-    width: 70%;
-    margin: auto;
-  }
-  #scenario .action {
-    width: 100%;
-  }
   .relaybar {
-    gap: 4px;
+    gap: 8px;
   }
   .relaybar .action {
     padding: 9px 8px;
     font-size: 12px;
   }
   .relaybar > div {
-    gap: 6px;
+    gap: 8px;
   }
   .relaybar b {
     font-size: 18px;

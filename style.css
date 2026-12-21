@@ -11,12 +11,12 @@
   font-display: swap;
 }
 :root {
-  --ink: #153e34;
-  --green: #206548;
-  --soft: #e9f2e7;
-  --edge: #dce3d9;
-  --muted: #586d64;
-  --paper: #f8f9f4;
+  --ink: #142555;
+  --green: #2946b6;
+  --soft: #e7edff;
+  --edge: #d6dcec;
+  --muted: #535f7a;
+  --paper: #f7f8fc;
 }
 * {
   box-sizing: border-box;
@@ -165,7 +165,7 @@ nav a[aria-current='page'] {
 }
 .bare:hover,
 nav a:hover {
-  color: #143a2c;
+  color: #19347e;
   text-decoration: underline;
 }
 .intro,
@@ -224,14 +224,14 @@ h3 {
   gap: 9px;
   padding: 12px 18px;
   border-radius: 11px;
-  border: 1px solid #c9d4c9;
+  border: 1px solid #c6cee4;
   background: white;
   font-weight: 700;
   box-shadow: 0 2px 2px #24493308;
   transition: background 0.16s;
 }
 .action:hover {
-  background: #eff6ec;
+  background: #edf1ff;
 }
 .action.primary {
   background: var(--green);
@@ -239,7 +239,7 @@ h3 {
   border-color: var(--green);
 }
 .primary:hover {
-  background: #164d37;
+  background: #183683;
 }
 .board {
   display: grid;
@@ -405,12 +405,12 @@ h3 {
 }
 .run .action {
   width: 100%;
-  background: #eef6ec;
+  background: #edf1ff;
   color: var(--green);
   border-color: transparent;
 }
 .run .action:hover {
-  background: #dbebd8;
+  background: #dbe4ff;
 }
 .leftover,
 #error {
@@ -424,9 +424,9 @@ h3 {
   gap: 12px;
   margin: 18px 0 38px;
   padding: 14px 21px;
-  background: #e9f1e3;
+  background: #e8edff;
   border-radius: 15px;
-  color: #345645;
+  color: #283f80;
 }
 #insight .bare {
   margin-left: auto;
@@ -463,7 +463,7 @@ h3 {
   border-radius: 16px;
   border: 1px solid var(--edge);
   overflow: hidden;
-  --ns-primary: #206548;
+  --ns-primary: #2946b6;
 }
 [data-ns-slot='header'] {
   grid-column: 1/-1;
@@ -856,8 +856,8 @@ h1 {
 #insight {
   display: flex;
   align-items: center;
-  color: #ecf7ee;
-  background: #174c3d;
+  color: #edf3ff;
+  background: #1e3269;
   margin: 0;
   padding: 15px 24px;
   gap: clamp(30px, 5vw, 90px);
@@ -876,7 +876,7 @@ h1 {
 #insight span {
   font-size: 13px;
   display: block;
-  color: #d7e7de;
+  color: #e4ebff;
 }
 #insight .bare {
   color: white;

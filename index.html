@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#f8f9f4" />
+    <meta name="theme-color" content="#f7f8fc" />
     <title>Cratewise • Food rescue dispatch</title>
     <link rel="icon" href="./mark.svg" />
     <link rel="stylesheet" href="./style.css" />
@@ -17,7 +17,8 @@
           ><img src="./mark.svg" alt="" width="39" height="39" />Cratewise</a
         >
         <nav>
-          <a href="#dispatch" aria-current="page">Dispatch</a><a href="#assistant">Agent desk</a>
+          <a href="#dispatch" aria-current="page">Dispatch</a><a href="#planner">Route planner</a
+          ><a href="#assistant">Agent desk</a>
         </nav>
         <div class="right">
           <button class="bare" id="library">Saved runs</button>
@@ -29,12 +30,13 @@
       <section id="scenario" hidden>
         <div>
           <div class="kicker">Volunteer dispatch · Live practice</div>
-          <h2>The pantry just closed.<br />Where can eight crates go?</h2>
+          <h2>The pantry closed.<br /><span>8 crates on board.</span></h2>
           <p>
-            Report a closure, reroute the van and confirm who received the blueberries. Try all three
-            roles on this computer.
+            Find another home for the blueberries before closing time. Play the pantry, volunteer and
+            dispatcher on this computer.
           </p>
           <button class="action primary" id="practice">Start a practice rescue →</button
+          ><a class="skip" href="#planner">Skip to route planner ↓</a
           ><small
             >In 2021,
             <a
@@ -47,7 +49,7 @@
           >
         </div>
         <div class="scene" aria-hidden="true">
-          <svg viewBox="0 0 400 232">
+          <svg viewBox="-20 -22 440 278">
             <defs>
               <pattern id="berries" width="23" height="20" patternUnits="userSpaceOnUse">
                 <circle cx="11" cy="10" r="10" fill="#415893" />
@@ -60,17 +62,23 @@
                 <rect x="37" y="10" width="34" height="7" rx="3" fill="#81562b" />
               </g>
             </defs>
-            <path d="M0 189Q212 124 400 171V232H0Z" fill="#bedbbd" />
+            <circle cx="285" cy="93" r="112" fill="#506adc" />
+            <path d="M-18 195Q135 125 410 178V206H-18Z" fill="#7390ee" />
+            <path d="M-18 207H410" stroke="#18275d" stroke-width="25" />
+            <path d="M-18 207H410" stroke="#f8c767" stroke-dasharray="35 18" stroke-width="2.5" />
+            <g stroke="#a3bdff" stroke-width="4" stroke-linecap="round">
+              <path d="M304 4h60m-28 8h42M4 46h60M-9 64h61" />
+            </g>
             <circle cx="297" cy="78" r="65" fill="#f9df84" />
             <path
               d="M259 101H321Q331 101 338 113L367 150V188H259Z"
               fill="#fbfcf2"
-              stroke="#214d3f"
+              stroke="#182c61"
               stroke-width="4"
             />
-            <path d="M282 113H318L340 145H282Z" fill="#8ac5c4" />
-            <rect x="280" y="154" width="14" height="4" rx="2" fill="#214d3f" />
-            <path d="M19 184V77H257V184" fill="#174d3c" />
+            <path d="M282 113H318L340 145H282Z" fill="#9db9fc" />
+            <rect x="280" y="154" width="14" height="4" rx="2" fill="#182c61" />
+            <path d="M19 184V77H257V184" fill="#162850" />
             <use href="#bin" x="23" y="141" />
             <use href="#bin" x="139" y="141" />
             <use href="#bin" x="23" y="100" />
@@ -79,19 +87,23 @@
             <use href="#bin" x="139" y="59" />
             <use href="#bin" x="23" y="18" />
             <use href="#bin" x="139" y="18" />
-            <rect x="10" y="178" width="367" height="16" rx="6" fill="#174d3c" />
-            <g fill="#224437">
+            <rect x="10" y="178" width="367" height="16" rx="6" fill="#162850" />
+            <g fill="#12214a">
               <circle cx="76" cy="194" r="27" />
               <circle cx="313" cy="194" r="27" />
             </g>
-            <g fill="#edf4dd">
+            <g fill="#f6f7fe">
               <circle cx="76" cy="194" r="12" />
               <circle cx="313" cy="194" r="12" />
             </g>
           </svg>
         </div>
       </section>
-      <section class="intro">
+      <div class="plannerBreak">
+        <strong>Route planner</strong
+        ><span>Separate example · 30 crates · Compare two routes before pickup</span>
+      </div>
+      <section class="intro" id="planner" tabindex="-1">
         <div>
           <div class="kicker" id="stage"></div>
           <h1></h1>

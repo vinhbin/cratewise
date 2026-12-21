@@ -1,4 +1,4 @@
-﻿@font-face {
+@font-face {
   font-family: DM;
   src: url('./fonts/dm-sans.woff2');
   font-weight: 100 1000;
@@ -12,8 +12,8 @@
   box-sizing: border-box;
 }
 body {
-  background: #f8faf5;
-  color: #153e34;
+  background: #f6f8ff;
+  color: #15285b;
   font:
     16px/1.36 DM,
     sans-serif;
@@ -74,7 +74,8 @@ input:focus-visible {
   width: auto;
   padding: 6px 9px;
   margin: 0;
-  min-height: 36px;
+  min-height: 44px;
+  min-width: 44px;
 }
 .connection {
   font-size: 12px;
@@ -133,9 +134,9 @@ select {
   min-width: 0;
 }
 .primary {
-  background: #17563e;
+  background: #2746b9;
   color: white;
-  border-color: #17563e;
+  border-color: #2746b9;
 }
 .danger {
   background: #ffe9d8;
@@ -156,7 +157,7 @@ select {
 }
 .offer {
   padding: 15px 17px;
-  background: #e4f0df;
+  background: #e3eaff;
   border-radius: 15px;
   margin: 16px 0;
   align-items: flex-start;
@@ -176,7 +177,7 @@ select {
 }
 #speak {
   font-size: 14px;
-  min-height: 43px;
+  min-height: 46px;
 }
 #state .status {
   border-top: 1px solid #dae4d7;
